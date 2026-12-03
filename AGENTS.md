@@ -19,6 +19,10 @@ npm scripts must not use `&&` or inline env vars, because they need to run under
 
 `package.json` `overrides` alias `vite` to the Vite+ core and pin `vitest` to the version Vite+ bundles. Keep them in step with the `vite-plus` version when upgrading. `oxlint-plugin-react-doctor` is pinned exactly; after upgrading either it or `vite-plus`, check that the Oxlint bundled with Vite+ still loads it (`npm run check` reports `react-doctor(...)` findings on code that breaks its rules).
 
+## Deploying
+
+Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `dist/` using Node 24. There's one page, so Netlify's default routing is enough: anything that isn't a file in `dist/` gets a 404. Files in `/assets/` are fingerprinted by Vite, so they're cached for a year.
+
 ## Layout
 
 `src/` is organised by feature, with tests beside the code they test.
