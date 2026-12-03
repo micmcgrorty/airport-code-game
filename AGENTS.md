@@ -1,0 +1,26 @@
+# Airport Code Hunt Agent Guide
+
+A React single-page app built with Vite+ (the `vp` CLI: Vite, Vitest, Oxlint, Oxfmt). Players photograph three letters in the wild that make an airport code and score points by how obscure the airport is. See `README.md` for the game rules and build plan. Vite+ ships its docs at `node_modules/vite-plus/docs`.
+
+## Commands
+
+```sh
+npm i
+npm run dev        # vp dev
+npm run build      # vp build → dist/
+npm run preview    # vp preview, serves dist/ on port 4173
+npm run check      # vp check: format, lint and type check
+npm run fix        # vp check --fix: format and apply lint fixes
+```
+
+Run `npm run check` before committing. It must pass with no warnings. Lint and format settings live in `vite.config.ts` (`lint` and `fmt` blocks); there are no separate `.oxlintrc` or `.oxfmtrc` files. The `lint` block also loads React Doctor (`oxlint-plugin-react-doctor`) as a JS plugin with its recommended rules, minus its copies of Oxlint's native `react` and `jsx-a11y` rules. Fix what it reports; if a rule is wrong for this codebase, turn it off in the `lint` block with a comment saying why, never with an inline disable comment.
+
+npm scripts must not use `&&` or inline env vars, because they need to run under any `script-shell`, including Windows PowerShell.
+
+`package.json` `overrides` alias `vite` to the Vite+ core and pin `vitest` to the version Vite+ bundles. Keep them in step with the `vite-plus` version when upgrading. `oxlint-plugin-react-doctor` is pinned exactly; after upgrading either it or `vite-plus`, check that the Oxlint bundled with Vite+ still loads it (`npm run check` reports `react-doctor(...)` findings on code that breaks its rules).
+
+## Layout
+
+`src/` is organised by feature, with tests beside the code they test.
+
+- `app/`: the shell. `main.tsx` mounts the app and `app.tsx` is the top-level component.
