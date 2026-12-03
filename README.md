@@ -44,17 +44,17 @@ A mobile game: spot three letters out in the world that make an airport code, ph
 
 Points depend on how obscure the airport is, using OurAirports' `type` and `scheduled_service` fields. A starting point to tune once it's being played:
 
-| Tier | Points |
-| --- | --- |
-| Major hub (large airport, scheduled service) | 10 |
-| Large airport, no scheduled service | 25 |
-| Regional (medium, scheduled) | 50 |
-| Quiet regional (medium, no scheduled service) | 100 |
-| Small airport with airline service | 150 |
-| Airstrip (small, no scheduled service) | 250 |
-| Seaplane base | 400 |
-| Heliport | 500 |
-| Balloonport | 1000 |
+| Tier                                          | Points |
+| --------------------------------------------- | ------ |
+| Major hub (large airport, scheduled service)  | 10     |
+| Large airport, no scheduled service           | 25     |
+| Regional (medium, scheduled)                  | 50     |
+| Quiet regional (medium, no scheduled service) | 100    |
+| Small airport with airline service            | 150    |
+| Airstrip (small, no scheduled service)        | 250    |
+| Seaplane base                                 | 400    |
+| Heliport                                      | 500    |
+| Balloonport                                   | 1000   |
 
 Keep all the numbers in one table so balancing is a single-file change. The tiers are rough: Barra, with its beach runway, counts as a medium airport and would score only 50.
 
