@@ -9,13 +9,15 @@
 		"check": "vp check --deny-warnings",
 		"fix": "vp check --fix",
 		"test": "vp test run",
-		"test:watch": "vp test"
+		"test:watch": "vp test",
+		"test:e2e": "playwright test"
 	},
 	"dependencies": {
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},
 	"devDependencies": {
+		"@playwright/test": "1.65.0",
 		"@types/node": "26.6.6",
 		"@types/react": "19.3.0",
 		"@types/react-dom": "19.3.0",

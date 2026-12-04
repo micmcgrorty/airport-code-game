@@ -1,5 +1,6 @@
 [build]
-command = "npm run build"
+# version.txt lets CI tell when a deploy preview is serving a given commit.
+command = "npm run build && echo $COMMIT_REF > dist/version.txt"
 publish = "dist"
 
 [build.environment]

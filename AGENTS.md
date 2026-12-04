@@ -12,9 +12,12 @@ npm run preview    # vp preview, serves dist/ on port 4173
 npm run check      # vp check: format, lint and type check
 npm run fix        # vp check --fix: format and apply lint fixes
 npm test           # Vitest unit tests in src/
+npm run test:e2e   # Playwright suite in e2e/
 ```
 
 Run `npm run check` and `npm test` before committing. `check` must pass with no warnings. Lint, format and test settings live in `vite.config.ts` (`lint`, `fmt` and `test` blocks); there are no separate `.oxlintrc` or `.oxfmtrc` files. The `lint` block also loads React Doctor (`oxlint-plugin-react-doctor`) as a JS plugin with its recommended rules, minus its copies of Oxlint's native `react` and `jsx-a11y` rules. Fix what it reports; if a rule is wrong for this codebase, turn it off in the `lint` block with a comment saying why, never with an inline disable comment.
+
+`npm run test:e2e` builds the app, serves it with `vp preview` on port 4173, and runs on desktop and mobile Chromium. Set `E2E_BASE_URL` to run it against a deployed site instead. Install the browser once with `npx playwright install chromium`.
 
 npm scripts must not use `&&` or inline env vars, because they need to run under any `script-shell`, including Windows PowerShell.
 
@@ -22,7 +25,7 @@ npm scripts must not use `&&` or inline env vars, because they need to run under
 
 ## Deploying
 
-Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `dist/` using Node 24. There's one page, so Netlify's default routing is enough: anything that isn't a file in `dist/` gets a 404. Files in `/assets/` are fingerprinted by Vite, so they're cached for a year.
+Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `dist/` using Node 24, and the build writes the commit SHA to `/version.txt`. There's one page, so Netlify's default routing is enough: anything that isn't a file in `dist/` gets a 404. Files in `/assets/` are fingerprinted by Vite, so they're cached for a year. Each PR gets a deploy preview, and the "Deploy preview" workflow waits for the preview to serve the PR's commit, checks status codes and asset caching, then runs the e2e suite against it. It needs the repository variable `NETLIFY_SITE_NAME`.
 
 ## Layout
 
@@ -30,3 +33,8 @@ Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `d
 
 - `app/`: the shell. `main.tsx` mounts the app and `app.tsx` is the top-level component.
 - `scan/`: turning a photo into a code. `guess-code.ts` reads OCR text as exactly one three-letter word, or says why it doesn't count.
+
+## Conventions
+
+- E2E tests are the behaviour contract, so they must not depend on the framework. Locate by role and text, never by class or DOM shape.
+- Write each e2e test with plain Playwright calls; don't add shared helper modules. Helpers local to a spec file are fine. Test user flows, not CSS.
