@@ -1,6 +1,6 @@
 # Airport Code Hunt Agent Guide
 
-A React single-page app built with Vite+ (the `vp` CLI: Vite, Vitest, Oxlint, Oxfmt). Players photograph three letters in the wild that make an airport code and score points by how obscure the airport is. See `README.md` for the game rules and build plan. Vite+ ships its docs at `node_modules/vite-plus/docs`.
+A React single-page app built with Vite+ (the `vp` CLI: Vite, Vitest, Oxlint, Oxfmt). Players photograph three letters in the wild that make an airport code and score points by how obscure the airport is. See `README.md` for the game rules, scoring and how a turn works. Vite+ ships its docs at `node_modules/vite-plus/docs`.
 
 ## Commands
 
