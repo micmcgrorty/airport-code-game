@@ -51,6 +51,10 @@ jobs:
             [ "$got" = "$2" ] || failed=1
           }
           check / 200
+          check /favicon.svg 200
+          check /manifest.webmanifest 200
+          check /sw.js 200
+          check /airports.json 200
           check /no/such/page 404
           # Retried like the checks above: a new deploy's first answers can lack the built page.
           for attempt in 1 2 3 4; do

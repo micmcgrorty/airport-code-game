@@ -39,7 +39,11 @@ Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `d
 
 ## OCR files
 
-Tesseract's worker, core and English model are served from our own origin at `/ocr/`, never a CDN. `src/scan/ocr-files.ts` is a Vite plugin that serves them from `node_modules` in dev and copies them into `dist/ocr/` at build. `tesseract.js`, `tesseract.js-core` and `@tesseract.js-data/eng` are pinned exactly; after upgrading, check the file names in `ocr-files.ts` still exist (the build fails if they don't) and run the e2e suite, which checks the reader makes no requests to other sites.
+Tesseract's worker, core and English model are served from our own origin at `/ocr/tesseract-<version>-eng-<version>/`, never a CDN. The path names the package versions (`src/scan/ocr-path.ts`), so an upgrade gets new URLs and Netlify caches the files for a year. `src/scan/ocr-files.ts` is a Vite plugin that serves them from `node_modules` in dev and copies them into `dist/ocr/` at build. `tesseract.js`, `tesseract.js-core` and `@tesseract.js-data/eng` are pinned exactly; after upgrading, check the file names in `ocr-files.ts` still exist (the build fails if they don't) and run the e2e suite, which checks the reader makes no requests to other sites.
+
+## Offline
+
+`vite-plugin-pwa` (configured in `vite.config.ts`) makes the app installable (manifest, icons in `public/icons/`, rendered from `public/favicon.svg`) and generates a Workbox service worker. It precaches the app shell and `airports.json`, and caches the OCR files the first time they're used, so after one scan online the game works offline. A new version takes over at once (`skipWaiting`, `clientsClaim`). The service worker isn't used in dev. E2E tests that fail requests with `page.route` must block service workers (`test.use({ serviceWorkers: "block" })`), because `page.route` can't see requests the service worker answers.
 
 ## Layout
 
