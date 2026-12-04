@@ -11,9 +11,13 @@ npm run build      # vp build → dist/
 npm run preview    # vp preview, serves dist/ on port 4173
 npm run check      # vp check: format, lint and type check
 npm run fix        # vp check --fix: format and apply lint fixes
+npm test           # Vitest unit tests in src/
+npm run test:e2e   # Playwright suite in e2e/
 ```
 
-Run `npm run check` before committing. It must pass with no warnings. Lint and format settings live in `vite.config.ts` (`lint` and `fmt` blocks); there are no separate `.oxlintrc` or `.oxfmtrc` files. The `lint` block also loads React Doctor (`oxlint-plugin-react-doctor`) as a JS plugin with its recommended rules, minus its copies of Oxlint's native `react` and `jsx-a11y` rules. Fix what it reports; if a rule is wrong for this codebase, turn it off in the `lint` block with a comment saying why, never with an inline disable comment.
+Run `npm run check` and `npm test` before committing. `check` must pass with no warnings. Lint, format and test settings live in `vite.config.ts` (`lint`, `fmt` and `test` blocks); there are no separate `.oxlintrc` or `.oxfmtrc` files. The `lint` block also loads React Doctor (`oxlint-plugin-react-doctor`) as a JS plugin with its recommended rules, minus its copies of Oxlint's native `react` and `jsx-a11y` rules. Fix what it reports; if a rule is wrong for this codebase, turn it off in the `lint` block with a comment saying why, never with an inline disable comment.
+
+`npm run test:e2e` builds the app, serves it with `vp preview` on port 4173, and runs on desktop and mobile Chromium. Set `E2E_BASE_URL` to run it against a deployed site instead. Install the browser once with `npx playwright install chromium`.
 
 npm scripts must not use `&&` or inline env vars, because they need to run under any `script-shell`, including Windows PowerShell.
 
@@ -21,10 +25,40 @@ npm scripts must not use `&&` or inline env vars, because they need to run under
 
 ## Deploying
 
-Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `dist/` using Node 24. There's one page, so Netlify's default routing is enough: anything that isn't a file in `dist/` gets a 404. Files in `/assets/` are fingerprinted by Vite, so they're cached for a year.
+Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `dist/` using Node 24, and the build writes the commit SHA to `/version.txt`. There's one page, so Netlify's default routing is enough: anything that isn't a file in `dist/` gets a 404. Files in `/assets/` are fingerprinted by Vite, so they're cached for a year. Each PR gets a deploy preview, and the "Deploy preview" workflow waits for the preview to serve the PR's commit, checks status codes and asset caching, then runs the e2e suite against it. It needs the repository variable `NETLIFY_SITE_NAME`.
+
+## Airport data
+
+`public/airports.json` is every airport with an IATA code, keyed by code, converted once by hand from [OurAirports](https://ourairports.com/data/)' public-domain `airports.csv`. It's fetched at runtime, not bundled. To refresh it, convert a new download with the same rules and commit the result:
+
+- Keep rows whose `iata_code` is three letters A–Z, and leave out `type` `closed` (closed airports don't count). Stop if a code appears twice.
+- Write `{ ident, name, city, country, type, scheduled, lat, lon }` from `ident`, `name`, `municipality` (left out when empty), `iso_country`, `type`, `scheduled_service` (`"yes"` → `true`), and the coordinates rounded to 4 decimal places.
+- Sort by code and write one airport per line.
+
+`src/airports/airports-data.test.ts` checks the file against these rules.
+
+## OCR files
+
+Tesseract's worker, core and English model are served from our own origin at `/ocr/tesseract-<version>-eng-<version>/`, never a CDN. The path names the package versions (`src/scan/ocr-path.ts`), so an upgrade gets new URLs and Netlify caches the files for a year. `src/scan/ocr-files.ts` is a Vite plugin that serves them from `node_modules` in dev and copies them into `dist/ocr/` at build. `tesseract.js`, `tesseract.js-core` and `@tesseract.js-data/eng` are pinned exactly; after upgrading, check the file names in `ocr-files.ts` still exist (the build fails if they don't) and run the e2e suite, which checks the reader makes no requests to other sites.
+
+## Offline
+
+`vite-plugin-pwa` (configured in `vite.config.ts`) makes the app installable (manifest, icons in `public/icons/`, rendered from `public/favicon.svg`) and generates a Workbox service worker. It precaches the app shell and `airports.json`, and caches the OCR files the first time they're used, so after one scan online the game works offline. A new version takes over at once (`skipWaiting`, `clientsClaim`). The service worker isn't used in dev. E2E tests that fail requests with `page.route` must block service workers (`test.use({ serviceWorkers: "block" })`), because `page.route` can't see requests the service worker answers.
 
 ## Layout
 
 `src/` is organised by feature, with tests beside the code they test.
 
-- `app/`: the shell. `main.tsx` mounts the app and `app.tsx` is the top-level component.
+- `app/`: the shell. `main.tsx` mounts the app, `app.tsx` shows the screen for the turn's stage, `turn.ts` is the reducer that moves a turn through its stages (snap → crop → read → …), `global.css` holds the design tokens and base styles, `buttons.module.css` the two kinds of button, and `load-boundary.tsx` the error boundary that offers Try again when something read with `use()` fails to load.
+- `collection/`: the home screen's list of the player's score and the airports they've spotted, grouped by airport, with a link to each airport's OurAirports page.
+- `airports/`: the airport data. `airports.ts` defines `Airport`, `fetchAirports` (loads `/airports.json` and finds an airport by code), `loadAirports` (fetches once for the whole app; components read it with `use()` inside `Suspense` and a `LoadBoundary`, and a failure is kept until `reloadAirports()`) and `countryName`.
+- `sightings/`: what the player has spotted. `sightings.ts` records a sighting (scoring it then, so its points never change) and lists, totals and groups them. Storage is passed in: `idb-storage.ts` keeps them in IndexedDB on the device, and tests use a `Map`. It's the one place to change for a backend later. `store.ts` is the app's one store, and `thumbnail.ts` shrinks the crop to the small JPEG a sighting keeps, as a data URL so it can be shown with no object URL to manage.
+- `scoring/`: points. `tiers.ts` is the one table of tiers and points (balancing the game means changing it only), and `score-airport.ts` picks an airport's tier.
+- `scan/`: turning a photo into a code. `snap-button.tsx` takes the photo with a file input (`capture="environment"` opens the rear camera), `crop-screen.tsx` lets the player drag a box around the letters (`crop-box.ts` turns the drag into photo pixels, `crop-image.ts` cuts it out), `prepare-crop.ts` cleans the crop up for OCR on a canvas using the pure pixel functions in `clean-up.ts`, `reading-screen.tsx` shows it while `ocr.ts` reads it with Tesseract.js (in its own web worker, started as soon as a photo is picked), `confirm-screen.tsx` shows the letters read on tiles the player can correct, with the airport they spell and its score, `unreadable-screen.tsx` says why the letters read don't make a code (`describe-guess.ts` words it), `scored-screen.tsx` shows the points won, and `guess-code.ts` reads OCR text as exactly one three-letter word, or says why it doesn't count.
+
+## Conventions
+
+- E2E tests are the behaviour contract, so they must not depend on the framework. Locate by role and text, never by class or DOM shape.
+- Style with CSS modules and the tokens in `global.css`.
+- E2E photos are fake signs in `e2e/fixtures/`, rendered with Playwright, not photos of real places.
+- Write each e2e test with plain Playwright calls; don't add shared helper modules. Helpers local to a spec file are fine. Test user flows, not CSS.
