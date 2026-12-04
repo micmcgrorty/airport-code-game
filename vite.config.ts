@@ -29,6 +29,9 @@ export default defineConfig({
 		port: 4173,
 		strictPort: true,
 	},
+	test: {
+		include: ["src/**/*.test.ts"],
+	},
 	fmt: {
 		useTabs: true,
 		printWidth: 100,
