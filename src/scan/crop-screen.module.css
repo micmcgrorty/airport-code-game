@@ -9,10 +9,13 @@
 	color: var(--muted);
 }
 
-/* Sized to the photo, so the drag surface covers exactly the photo. */
+/* Sized to the photo, so the drag surface covers exactly the photo. Clips the box's shadow, so
+   only the photo around the box is dimmed, not the page. */
 .frame {
 	position: relative;
 	align-self: center;
+	overflow: hidden;
+	border-radius: var(--radius);
 	line-height: 0;
 }
 
