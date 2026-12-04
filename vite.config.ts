@@ -63,7 +63,7 @@ export default defineConfig({
 				clientsClaim: true,
 				// The app shell and the airports are precached. The OCR files (about 7 MB, of which each
 				// browser needs one core build) are cached the first time they're used instead.
-				globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}", "airports.json"],
+				globPatterns: ["**/*.{js,css,html,svg,png,woff2,webmanifest}", "airports.json"],
 				globIgnores: ["ocr/**"],
 				maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
 				// The one page, offline. Other URLs still go to the network (and 404).
@@ -103,6 +103,9 @@ export default defineConfig({
 		rules: {
 			...reactDoctorRules,
 			"react/react-in-jsx-scope": "off",
+			// Guards against server and browser formatting differently. The app only renders in the
+			// browser, so formatting dates and numbers while rendering is fine.
+			"react-doctor/no-locale-format-in-render": "off",
 			"import/no-unassigned-import": ["warn", { allow: ["**/*.css"] }],
 		},
 		env: {

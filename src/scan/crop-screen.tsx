@@ -5,6 +5,7 @@ import { dragToBox, type Point, type Size } from "./crop-box.ts";
 import { cropImage } from "./crop-image.ts";
 import buttons from "../app/buttons.module.css";
 import styles from "./crop-screen.module.css";
+import { TurnProgress } from "./turn-progress.tsx";
 
 // A drag across the photo, in CSS pixels relative to the photo as shown.
 type Drag = { start: Point; end: Point; shown: Size };
@@ -45,7 +46,13 @@ export function CropScreen({
 
 	return (
 		<section className={styles.screen}>
-			<p className={styles.hint}>Drag a box tightly around the three letters.</p>
+			<TurnProgress step="Crop" />
+			<div>
+				<h2 className={styles.title}>Box the three letters</h2>
+				<p className={styles.hint}>
+					Drag a tight box around them. The tighter the box, the better the read.
+				</p>
+			</div>
 			<div className={styles.frame}>
 				<img ref={image} className={styles.photo} src={photo.url} alt="What you snapped" />
 				<div
@@ -73,7 +80,12 @@ export function CropScreen({
 						<div
 							className={styles.box}
 							style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
-						/>
+						>
+							<span className={styles.handle} />
+							<span className={styles.handle} />
+							<span className={styles.handle} />
+							<span className={styles.handle} />
+						</div>
 					)}
 				</div>
 			</div>
@@ -81,7 +93,7 @@ export function CropScreen({
 				Read the letters
 			</button>
 			<button type="button" className={buttons.secondary} onClick={onRetake}>
-				Retake
+				Retake photo
 			</button>
 		</section>
 	);

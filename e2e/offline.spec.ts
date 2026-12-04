@@ -18,7 +18,7 @@ async function recordEdi(page: Page) {
 		timeout: 30_000,
 	});
 	await page.getByRole("button", { name: "Record sighting" }).click();
-	await page.getByRole("button", { name: "Snap another" }).click();
+	await page.getByRole("button", { name: "Back to your board" }).click();
 }
 
 test("can be installed to the home screen", async ({ page }) => {

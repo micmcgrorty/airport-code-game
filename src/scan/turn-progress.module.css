@@ -1,0 +1,34 @@
+.steps {
+	display: flex;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.step,
+.current {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 28px;
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--muted);
+	font-family: var(--board-font);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.step svg {
+	color: var(--accent);
+}
+
+.current {
+	background: var(--accent);
+	color: var(--on-accent);
+}

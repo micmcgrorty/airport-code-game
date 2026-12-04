@@ -24,19 +24,30 @@ test("the player records a sighting and scores its points", async ({ page }) => 
 	await expect(page.getByLabel("Second letter")).toHaveValue("D");
 	await expect(page.getByRole("heading", { name: "Edinburgh Airport" })).toBeVisible();
 	await expect(page.getByText("Ingliston, Edinburgh, United Kingdom")).toBeVisible();
-	await expect(page.getByText("Major hub · 10 points")).toBeVisible();
+	await expect(page.getByText("Tier 1 of 8")).toBeVisible();
+	await expect(page.getByText("Major hub")).toBeVisible();
+	await expect(page.getByText("10 points")).toBeVisible();
 
 	await page.getByRole("button", { name: "Record sighting" }).click();
 	await expect(page.getByText("+10 points")).toBeVisible();
-	await page.getByRole("button", { name: "Snap another" }).click();
+	await expect(page.getByText("A new airport for your board")).toBeVisible();
+	await page.getByRole("button", { name: "Back to your board" }).click();
 	await expect(page.getByText("Snap a code")).toBeVisible();
+});
+
+test("the player can snap another code straight from the score", async ({ page }) => {
+	await snapEdi(page);
+	await page.getByRole("button", { name: "Record sighting" }).click();
+	await page.getByLabel("Snap another").setInputFiles("e2e/fixtures/gla-sign.jpg");
+	await expect(page.getByRole("img", { name: "What you snapped" })).toBeVisible();
 });
 
 test("the player fixes a misread letter", async ({ page }) => {
 	await snapEdi(page);
 	await page.getByLabel("Third letter").fill("N");
 	await expect(page.getByRole("heading", { name: "Yedinka Airport" })).toBeVisible();
-	await expect(page.getByText("Airstrip · 250 points")).toBeVisible();
+	await expect(page.getByText("Airstrip")).toBeVisible();
+	await expect(page.getByText("250 points")).toBeVisible();
 	await page.getByRole("button", { name: "Record sighting" }).click();
 	await expect(page.getByText("+250 points")).toBeVisible();
 });

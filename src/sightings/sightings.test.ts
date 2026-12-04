@@ -4,6 +4,8 @@ import type { Airport } from "../airports/airports.ts";
 import {
 	createSightings,
 	groupByAirport,
+	rankByPoints,
+	rarest,
 	totalScore,
 	type Sighting,
 	type SightingStorage,
@@ -84,3 +86,30 @@ it("groups sightings by airport, most recently seen first", () => {
 function storedSighting(code: string, points: number, seenAt = new Date("2026-12-04T10:00:00Z")) {
 	return { id: crypto.randomUUID(), code, tier: "Any", points, seenAt, thumbnail };
 }
+
+it("ranks airports by the points scored there, the most recently seen first on a tie", () => {
+	let seen = [
+		storedSighting("GLA", 10, new Date("2026-12-04T09:00:00Z")),
+		storedSighting("TRE", 50, new Date("2026-12-03T09:00:00Z")),
+		storedSighting("EDI", 10, new Date("2026-12-02T09:00:00Z")),
+		storedSighting("BRR", 50, new Date("2026-12-01T09:00:00Z")),
+		storedSighting("EDI", 10, new Date("2026-11-30T09:00:00Z")),
+	];
+	expect(rankByPoints(groupByAirport(seen)).map((group) => group.code)).toEqual([
+		"TRE",
+		"BRR",
+		"EDI",
+		"GLA",
+	]);
+});
+
+it("finds the rarest airport spotted: the one a sighting scores most at", () => {
+	let seen = [
+		storedSighting("EDI", 10),
+		storedSighting("EDI", 10),
+		storedSighting("JRA", 500),
+		storedSighting("BRR", 50),
+	];
+	expect(rarest(groupByAirport(seen))?.code).toBe("JRA");
+	expect(rarest([])).toBeUndefined();
+});

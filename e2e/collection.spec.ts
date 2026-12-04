@@ -17,7 +17,7 @@ async function record(page: Page, code: string) {
 	await expect(page.getByLabel("Third letter")).toHaveValue("I", { timeout: 30_000 });
 	await page.getByLabel("Third letter").fill(code[2]);
 	await page.getByRole("button", { name: "Record sighting" }).click();
-	await page.getByRole("button", { name: "Snap another" }).click();
+	await page.getByRole("button", { name: "Back to your board" }).click();
 }
 
 // An airport's entry in the collection: the list item headed by its code.
@@ -42,7 +42,7 @@ test("the collection totals the score and counts each airport's sightings", asyn
 	await expect(entry(page, "EDI")).toContainText("×2");
 	await expect(entry(page, "EDN")).toContainText("Yedinka Airport");
 	await expect(entry(page, "EDN")).toContainText("×1");
-	// Most recently seen first.
+	// The airport that has scored most first: EDN's one airstrip sighting beats EDI's two.
 	await expect(page.getByRole("listitem").first()).toContainText("EDN");
 	await expect(entry(page, "EDI").getByRole("link", { name: "Edinburgh Airport" })).toHaveAttribute(
 		"href",
@@ -53,4 +53,26 @@ test("the collection totals the score and counts each airport's sightings", asyn
 	await page.reload();
 	await expect(page.getByText("270 points", { exact: true })).toBeVisible();
 	await expect(entry(page, "EDI")).toContainText("×2");
+});
+
+test("the home screen shows the top five airports, and the full collection finds the rest", async ({
+	page,
+}) => {
+	test.slow();
+	await page.goto("/");
+	for (let code of ["EDI", "EDA", "EDB", "EDE", "EDL", "EDN"]) await record(page, code);
+
+	// EDI and EDL, both major hubs, tie on points; EDI was seen longer ago, so it's left off.
+	await expect(page.getByRole("listitem")).toHaveCount(5);
+	await expect(entry(page, "EDI")).toBeHidden();
+	await page.getByRole("button", { name: "See all 6 airports" }).click();
+
+	await expect(page.getByRole("heading", { name: "Your collection" })).toBeVisible();
+	await expect(page.getByRole("listitem")).toHaveCount(6);
+	await page.getByLabel("Find an airport").fill("edinburgh");
+	await expect(page.getByRole("listitem")).toHaveCount(1);
+	await expect(entry(page, "EDI")).toContainText("Edinburgh Airport");
+
+	await page.getByRole("button", { name: "Back" }).click();
+	await expect(page.getByRole("button", { name: "See all 6 airports" })).toBeVisible();
 });

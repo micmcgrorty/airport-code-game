@@ -1,7 +1,8 @@
 import { Suspense, useReducer, useState } from "react";
 
 import { loadAirports, reloadAirports } from "../airports/airports.ts";
-import { Collection } from "../collection/collection.tsx";
+import { CollectionScreen } from "../collection/collection-screen.tsx";
+import { Board, Score } from "../collection/collection.tsx";
 import { ConfirmScreen } from "../scan/confirm-screen.tsx";
 import { CropScreen } from "../scan/crop-screen.tsx";
 import { readLetters, startReader } from "../scan/ocr.ts";
@@ -13,6 +14,7 @@ import { UnreadableScreen } from "../scan/unreadable-screen.tsx";
 import { sightings } from "../sightings/store.ts";
 import { makeThumbnail } from "../sightings/thumbnail.ts";
 import styles from "./app.module.css";
+import { PlaneIcon } from "./icons.tsx";
 import { LoadBoundary } from "./load-boundary.tsx";
 import { startTurn, turnReducer, type ImageFile, type Turn } from "./turn.ts";
 
@@ -22,6 +24,13 @@ export function App() {
 	let [turn, dispatch] = useReducer(turnReducer, undefined, startTurn);
 	// The player's sightings, read again from storage after each one is recorded.
 	let [collection, setCollection] = useState(() => sightings.list());
+	// Whether the player is looking through their whole collection, rather than the home screen.
+	let [browsing, setBrowsing] = useState(false);
+
+	function browse(on: boolean) {
+		setBrowsing(on);
+		window.scrollTo(0, 0);
+	}
 
 	function startOver() {
 		releaseImages(turn);
@@ -39,35 +48,53 @@ export function App() {
 		}
 	}
 
+	function photoTaken(photo: ImageFile) {
+		dispatch({ type: "photo-taken", photo });
+		window.scrollTo(0, 0);
+		// Loads the text reader and the airports while the player crops. A failure shows when
+		// they're needed.
+		startReader().catch(() => {});
+		loadAirports().catch(() => {});
+	}
+
+	let snap = <SnapButton onPhoto={photoTaken} />;
+
 	return (
 		<main className={styles.page}>
 			<header className={styles.header}>
+				<PlaneIcon />
 				<h1>Airport Code Hunt</h1>
-				<p>Spot three letters in the wild that make an airport code.</p>
 			</header>
-			{turn.stage === "snapping" && (
-				<>
-					<SnapButton
-						onPhoto={(photo) => {
-							dispatch({ type: "photo-taken", photo });
-							// Loads the text reader and the airports while the player crops. A failure shows
-							// when they're needed.
-							startReader().catch(() => {});
-							loadAirports().catch(() => {});
-						}}
-					/>
-					<LoadBoundary
-						message="Couldn't load your collection. Check your connection and try again."
-						onRetry={() => {
-							reloadAirports();
-							setCollection(sightings.list());
-						}}
-					>
-						<Suspense fallback={null}>
-							<Collection list={collection} />
-						</Suspense>
-					</LoadBoundary>
-				</>
+			{turn.stage === "snapping" && browsing && (
+				<LoadBoundary
+					message="Couldn't load your collection. Check your connection and try again."
+					onRetry={() => {
+						reloadAirports();
+						setCollection(sightings.list());
+					}}
+				>
+					<Suspense fallback={null}>
+						<CollectionScreen list={collection} onBack={() => browse(false)} />
+					</Suspense>
+				</LoadBoundary>
+			)}
+			{turn.stage === "snapping" && !browsing && (
+				<LoadBoundary
+					message="Couldn't load your collection. Check your connection and try again."
+					onRetry={() => {
+						reloadAirports();
+						setCollection(sightings.list());
+					}}
+					alongside={snap}
+				>
+					<Suspense fallback={null}>
+						<Score list={collection} />
+					</Suspense>
+					{snap}
+					<Suspense fallback={null}>
+						<Board list={collection} onSeeAll={() => browse(true)} />
+					</Suspense>
+				</LoadBoundary>
 			)}
 			{turn.stage === "cropping" && (
 				<CropScreen
@@ -122,7 +149,12 @@ export function App() {
 			{turn.stage === "scored" && (
 				<LoadBoundary message={AIRPORTS_FAILED} onRetry={reloadAirports}>
 					<Suspense fallback={null}>
-						<ScoredScreen sighting={turn.sighting} onNext={startOver} />
+						<ScoredScreen
+							sighting={turn.sighting}
+							list={collection}
+							snap={<SnapButton label="Snap another" onPhoto={photoTaken} />}
+							onDone={startOver}
+						/>
 					</Suspense>
 				</LoadBoundary>
 			)}
