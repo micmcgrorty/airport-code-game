@@ -41,14 +41,17 @@ export async function fetchAirports(fetchFile: typeof fetch = fetch): Promise<Ai
 
 let loading: Promise<Airports> | undefined;
 
-// The airports, fetched once and shared across the app. A failed fetch isn't kept, so asking
-// again retries.
+// The airports, fetched once and shared across the app. Components read it with use(), so a failed
+// fetch is kept (and shown) until reloadAirports() is called: forgetting it straight away would
+// have each render fetch again.
 export function loadAirports(): Promise<Airports> {
-	loading ??= fetchAirports().catch((error: unknown) => {
-		loading = undefined;
-		throw error;
-	});
+	loading ??= fetchAirports();
 	return loading;
+}
+
+// Fetches the airports again, after a failure.
+export function reloadAirports(): void {
+	loading = undefined;
 }
 
 let regionNames = new Intl.DisplayNames(["en-GB"], { type: "region" });

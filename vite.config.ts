@@ -1,5 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { REACT_DOCTOR_RULES, RECOMMENDED_RULES } from "oxlint-plugin-react-doctor";
+import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vite-plus";
 
 import { ocrFiles } from "./src/scan/ocr-files.ts";
@@ -26,7 +27,59 @@ const reactDoctorRules = Object.fromEntries(
 );
 
 export default defineConfig({
-	plugins: [react(), ocrFiles()],
+	plugins: [
+		react(),
+		ocrFiles(),
+		// Installable, and works offline once it's loaded (see AGENTS.md "Offline").
+		VitePWA({
+			registerType: "autoUpdate",
+			injectRegister: "script-defer",
+			manifest: {
+				name: "Airport Code Hunt",
+				short_name: "Code Hunt",
+				description:
+					"Spot three letters in the wild that make an airport code. The more obscure the airport, the more points.",
+				lang: "en-GB",
+				start_url: "/",
+				display: "standalone",
+				orientation: "portrait",
+				theme_color: "#111316",
+				background_color: "#111316",
+				icons: [
+					{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+					{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+					{
+						src: "/icons/maskable-512.png",
+						sizes: "512x512",
+						type: "image/png",
+						purpose: "maskable",
+					},
+				],
+			},
+			workbox: {
+				// A new version takes over straight away, including the page that installed it, so the
+				// first visit is ready for offline as soon as the app is cached.
+				skipWaiting: true,
+				clientsClaim: true,
+				// The app shell and the airports are precached. The OCR files (about 7 MB, of which each
+				// browser needs one core build) are cached the first time they're used instead.
+				globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}", "airports.json"],
+				globIgnores: ["ocr/**"],
+				maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+				// The one page, offline. Other URLs still go to the network (and 404).
+				navigateFallback: "/index.html",
+				navigateFallbackAllowlist: [/^\/$/],
+				runtimeCaching: [
+					{
+						// Versioned paths (see ocr-path.ts), so a cached file never needs checking.
+						urlPattern: /\/ocr\//,
+						handler: "CacheFirst",
+						options: { cacheName: "ocr" },
+					},
+				],
+			},
+		}),
+	],
 	preview: {
 		port: 4173,
 		strictPort: true,

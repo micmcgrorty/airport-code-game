@@ -3,6 +3,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import type { ImageFile } from "../app/turn.ts";
 import { dragToBox, type Point, type Size } from "./crop-box.ts";
 import { cropImage } from "./crop-image.ts";
+import buttons from "../app/buttons.module.css";
 import styles from "./crop-screen.module.css";
 
 // A drag across the photo, in CSS pixels relative to the photo as shown.
@@ -76,10 +77,10 @@ export function CropScreen({
 					)}
 				</div>
 			</div>
-			<button type="button" className={styles.primary} disabled={!canCrop} onClick={crop}>
+			<button type="button" className={buttons.primary} disabled={!canCrop} onClick={crop}>
 				Read the letters
 			</button>
-			<button type="button" className={styles.secondary} onClick={onRetake}>
+			<button type="button" className={buttons.secondary} onClick={onRetake}>
 				Retake
 			</button>
 		</section>
