@@ -18,7 +18,7 @@ test("the player drags a box around the letters to crop the photo", async ({ pag
 	await page.mouse.up();
 	await readButton.click();
 
-	let crop = page.getByRole("img", { name: "Your crop" });
+	let crop = page.getByRole("img", { name: "Your crop", exact: true });
 	await expect(crop).toBeVisible();
 	let size = await crop.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
 	// Within a pixel or two: the drag is made in screen pixels, which are bigger than the photo's.

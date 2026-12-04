@@ -25,3 +25,23 @@ it("moves on to reading the letters once the photo is cropped", () => {
 		crop,
 	});
 });
+
+it("keeps the cleaned-up crop while reading", () => {
+	let crop = { blob: new Blob(["crop"]), url: "blob:crop" };
+	let cleaned = { blob: new Blob(["cleaned"]), url: "blob:cleaned" };
+	let reading = turnReducer(turnReducer(startTurn(), { type: "photo-taken", photo }), {
+		type: "cropped",
+		crop,
+	});
+	expect(turnReducer(reading, { type: "cleaned", cleaned })).toEqual({
+		stage: "reading",
+		photo,
+		crop,
+		cleaned,
+	});
+});
+
+it("ignores a cleaned-up crop that arrives after the player has moved on", () => {
+	let cleaned = { blob: new Blob(["cleaned"]), url: "blob:cleaned" };
+	expect(turnReducer(startTurn(), { type: "cleaned", cleaned })).toEqual({ stage: "snapping" });
+});
