@@ -38,29 +38,3 @@
 	box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
 	pointer-events: none;
 }
-
-.primary,
-.secondary {
-	min-height: 52px;
-	border-radius: var(--radius);
-	cursor: pointer;
-}
-
-.primary {
-	border: 0;
-	background: var(--accent);
-	color: var(--on-accent);
-	font-size: 18px;
-	font-weight: 700;
-}
-
-.primary:disabled {
-	opacity: 0.4;
-	cursor: default;
-}
-
-.secondary {
-	border: 1px solid var(--rule);
-	background: var(--raised);
-	color: var(--text);
-}

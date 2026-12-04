@@ -26,14 +26,6 @@
 	color: var(--muted);
 }
 
-.primary {
+.next {
 	margin-top: 16px;
-	min-height: 52px;
-	border: 0;
-	border-radius: var(--radius);
-	background: var(--accent);
-	color: var(--on-accent);
-	font-size: 18px;
-	font-weight: 700;
-	cursor: pointer;
 }

@@ -1,6 +1,6 @@
 import { Suspense, useReducer, useState } from "react";
 
-import { loadAirports } from "../airports/airports.ts";
+import { loadAirports, reloadAirports } from "../airports/airports.ts";
 import { Collection } from "../collection/collection.tsx";
 import { ConfirmScreen } from "../scan/confirm-screen.tsx";
 import { CropScreen } from "../scan/crop-screen.tsx";
@@ -9,10 +9,14 @@ import { prepareCrop } from "../scan/prepare-crop.ts";
 import { ReadingScreen } from "../scan/reading-screen.tsx";
 import { ScoredScreen } from "../scan/scored-screen.tsx";
 import { SnapButton } from "../scan/snap-button.tsx";
+import { UnreadableScreen } from "../scan/unreadable-screen.tsx";
 import { sightings } from "../sightings/store.ts";
 import { makeThumbnail } from "../sightings/thumbnail.ts";
 import styles from "./app.module.css";
-import { startTurn, turnReducer, type Turn } from "./turn.ts";
+import { LoadBoundary } from "./load-boundary.tsx";
+import { startTurn, turnReducer, type ImageFile, type Turn } from "./turn.ts";
+
+const AIRPORTS_FAILED = "Couldn't load the airports. Check your connection and try again.";
 
 export function App() {
 	let [turn, dispatch] = useReducer(turnReducer, undefined, startTurn);
@@ -22,6 +26,17 @@ export function App() {
 	function startOver() {
 		releaseImages(turn);
 		dispatch({ type: "start-over" });
+	}
+
+	// Cleans the crop up and reads its letters.
+	async function read(crop: ImageFile) {
+		try {
+			let cleaned = await prepareCrop(crop.blob);
+			dispatch({ type: "cleaned", cleaned: { blob: cleaned, url: URL.createObjectURL(cleaned) } });
+			dispatch({ type: "read", text: await readLetters(cleaned) });
+		} catch {
+			dispatch({ type: "read-failed" });
+		}
 	}
 
 	return (
@@ -41,9 +56,17 @@ export function App() {
 							loadAirports().catch(() => {});
 						}}
 					/>
-					<Suspense fallback={null}>
-						<Collection list={collection} />
-					</Suspense>
+					<LoadBoundary
+						message="Couldn't load your collection. Check your connection and try again."
+						onRetry={() => {
+							reloadAirports();
+							setCollection(sightings.list());
+						}}
+					>
+						<Suspense fallback={null}>
+							<Collection list={collection} />
+						</Suspense>
+					</LoadBoundary>
 				</>
 			)}
 			{turn.stage === "cropping" && (
@@ -51,47 +74,57 @@ export function App() {
 					photo={turn.photo}
 					onCrop={async (crop) => {
 						dispatch({ type: "cropped", crop });
-						let cleaned = await prepareCrop(crop.blob);
-						dispatch({
-							type: "cleaned",
-							cleaned: { blob: cleaned, url: URL.createObjectURL(cleaned) },
-						});
-						dispatch({ type: "read", text: await readLetters(cleaned) });
+						await read(crop);
 					}}
 					onRetake={startOver}
 				/>
 			)}
-			{turn.stage === "reading" && <ReadingScreen crop={turn.crop} cleaned={turn.cleaned} />}
+			{turn.stage === "reading" && (
+				<ReadingScreen
+					crop={turn.crop}
+					cleaned={turn.cleaned}
+					failed={turn.failed}
+					onTryAgain={async () => {
+						dispatch({ type: "reading-again" });
+						await read(turn.crop);
+					}}
+					onStartOver={startOver}
+				/>
+			)}
 			{turn.stage === "confirming" && (
-				<Suspense fallback={<p>Looking up the code…</p>}>
-					<ConfirmScreen
-						crop={turn.crop}
-						letters={turn.letters}
-						onLetterChange={(position, letter) =>
-							dispatch({ type: "letter-changed", position, letter })
-						}
-						onRecord={async (airport) => {
-							let sighting = await sightings.record(airport, await makeThumbnail(turn.crop.blob));
-							releaseImages(turn);
-							setCollection(sightings.list());
-							dispatch({ type: "recorded", sighting });
-						}}
-						onStartOver={startOver}
-					/>
-				</Suspense>
+				<LoadBoundary message={AIRPORTS_FAILED} onRetry={reloadAirports}>
+					<Suspense fallback={<p>Looking up the code…</p>}>
+						<ConfirmScreen
+							crop={turn.crop}
+							letters={turn.letters}
+							onLetterChange={(position, letter) =>
+								dispatch({ type: "letter-changed", position, letter })
+							}
+							onRecord={async (airport) => {
+								let sighting = await sightings.record(airport, await makeThumbnail(turn.crop.blob));
+								releaseImages(turn);
+								setCollection(sightings.list());
+								dispatch({ type: "recorded", sighting });
+							}}
+							onStartOver={startOver}
+						/>
+					</Suspense>
+				</LoadBoundary>
 			)}
 			{turn.stage === "unreadable" && (
-				<section>
-					<p>That doesn't look like a three-letter code.</p>
-					<button type="button" onClick={startOver}>
-						Start over
-					</button>
-				</section>
+				<UnreadableScreen
+					crop={turn.crop}
+					guess={turn.guess}
+					onCropAgain={() => dispatch({ type: "crop-again" })}
+					onRetake={startOver}
+				/>
 			)}
 			{turn.stage === "scored" && (
-				<Suspense fallback={null}>
-					<ScoredScreen sighting={turn.sighting} onNext={startOver} />
-				</Suspense>
+				<LoadBoundary message={AIRPORTS_FAILED} onRetry={reloadAirports}>
+					<Suspense fallback={null}>
+						<ScoredScreen sighting={turn.sighting} onNext={startOver} />
+					</Suspense>
+				</LoadBoundary>
 			)}
 		</main>
 	);

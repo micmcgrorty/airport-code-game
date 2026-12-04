@@ -9,8 +9,9 @@ export type ImageFile = { blob: Blob; url: string };
 export type Turn =
 	| { stage: "snapping" }
 	| { stage: "cropping"; photo: ImageFile }
-	// cleaned is the crop as OCR sees it, once it's been cleaned up.
-	| { stage: "reading"; photo: ImageFile; crop: ImageFile; cleaned?: ImageFile }
+	// cleaned is the crop as OCR sees it, once it's been cleaned up. failed means the text reader
+	// couldn't be loaded (e.g. offline on the first scan).
+	| { stage: "reading"; photo: ImageFile; crop: ImageFile; cleaned?: ImageFile; failed?: true }
 	| { stage: "confirming"; photo: ImageFile; crop: ImageFile; letters: string[] }
 	// What was read isn't a three-letter word; guess says why.
 	| {
@@ -30,7 +31,10 @@ export type TurnAction =
 	| { type: "read"; text: string }
 	// position is 0, 1 or 2; letter is A–Z, or "" when the player clears the tile.
 	| { type: "letter-changed"; position: number; letter: string }
-	| { type: "recorded"; sighting: Sighting };
+	| { type: "recorded"; sighting: Sighting }
+	| { type: "crop-again" }
+	| { type: "read-failed" }
+	| { type: "reading-again" };
 
 export function startTurn(): Turn {
 	return { stage: "snapping" };
@@ -62,6 +66,14 @@ export function turnReducer(turn: Turn, action: TurnAction): Turn {
 				: turn;
 		case "recorded":
 			return { stage: "scored", sighting: action.sighting };
+		case "crop-again":
+			return "photo" in turn ? { stage: "cropping", photo: turn.photo } : turn;
+		case "read-failed":
+			return turn.stage === "reading" ? { ...turn, failed: true } : turn;
+		case "reading-again":
+			return turn.stage === "reading"
+				? { stage: "reading", photo: turn.photo, crop: turn.crop }
+				: turn;
 		default:
 			return action satisfies never;
 	}

@@ -97,3 +97,22 @@ it("shows the score once the sighting is recorded", () => {
 		sighting,
 	});
 });
+
+it("goes back to cropping the same photo when the player crops again", () => {
+	expect(turnReducer(readAs("EDINBURGH"), { type: "crop-again" })).toEqual({
+		stage: "cropping",
+		photo,
+	});
+	expect(turnReducer(readAs("EDI"), { type: "crop-again" })).toEqual({ stage: "cropping", photo });
+});
+
+it("notes when reading fails, and clears it when the player tries again", () => {
+	let crop = { blob: new Blob(["crop"]), url: "blob:crop" };
+	let reading = turnReducer(turnReducer(startTurn(), { type: "photo-taken", photo }), {
+		type: "cropped",
+		crop,
+	});
+	let failed = turnReducer(reading, { type: "read-failed" });
+	expect(failed).toEqual({ stage: "reading", photo, crop, failed: true });
+	expect(turnReducer(failed, { type: "reading-again" })).toEqual({ stage: "reading", photo, crop });
+});

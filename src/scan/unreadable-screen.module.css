@@ -1,0 +1,19 @@
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.crop {
+	align-self: center;
+	max-width: 100%;
+	max-height: 18dvh;
+	border-radius: 8px;
+}
+
+.reason {
+	margin: 0;
+	padding: 14px 16px;
+	border-radius: var(--radius);
+	background: var(--surface);
+}

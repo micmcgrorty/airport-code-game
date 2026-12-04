@@ -1,0 +1,12 @@
+.failure {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.failure p {
+	margin: 0;
+	padding: 14px 16px;
+	border-radius: var(--radius);
+	background: var(--surface);
+}

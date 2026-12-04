@@ -3,6 +3,7 @@ import { use, useRef } from "react";
 import { countryName, loadAirports, type Airport } from "../airports/airports.ts";
 import type { ImageFile } from "../app/turn.ts";
 import { scoreAirport } from "../scoring/score-airport.ts";
+import buttons from "../app/buttons.module.css";
 import styles from "./confirm-screen.module.css";
 
 // The three tiles, in order. Letters can repeat ("AAA"), so a tile is known by its position.
@@ -66,13 +67,13 @@ export function ConfirmScreen({
 			)}
 			<button
 				type="button"
-				className={styles.primary}
+				className={buttons.primary}
 				disabled={!airport}
 				onClick={() => airport && onRecord(airport)}
 			>
 				Record sighting
 			</button>
-			<button type="button" className={styles.secondary} onClick={onStartOver}>
+			<button type="button" className={buttons.secondary} onClick={onStartOver}>
 				Start over
 			</button>
 		</section>
