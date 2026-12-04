@@ -48,17 +48,16 @@ export function App() {
 		}
 	}
 
-	let snap = (
-		<SnapButton
-			onPhoto={(photo) => {
-				dispatch({ type: "photo-taken", photo });
-				// Loads the text reader and the airports while the player crops. A failure shows
-				// when they're needed.
-				startReader().catch(() => {});
-				loadAirports().catch(() => {});
-			}}
-		/>
-	);
+	function photoTaken(photo: ImageFile) {
+		dispatch({ type: "photo-taken", photo });
+		window.scrollTo(0, 0);
+		// Loads the text reader and the airports while the player crops. A failure shows when
+		// they're needed.
+		startReader().catch(() => {});
+		loadAirports().catch(() => {});
+	}
+
+	let snap = <SnapButton onPhoto={photoTaken} />;
 
 	return (
 		<main className={styles.page}>
@@ -150,7 +149,12 @@ export function App() {
 			{turn.stage === "scored" && (
 				<LoadBoundary message={AIRPORTS_FAILED} onRetry={reloadAirports}>
 					<Suspense fallback={null}>
-						<ScoredScreen sighting={turn.sighting} onNext={startOver} />
+						<ScoredScreen
+							sighting={turn.sighting}
+							list={collection}
+							snap={<SnapButton label="Snap another" onPhoto={photoTaken} />}
+							onDone={startOver}
+						/>
 					</Suspense>
 				</LoadBoundary>
 			)}

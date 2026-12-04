@@ -103,6 +103,9 @@ export default defineConfig({
 		rules: {
 			...reactDoctorRules,
 			"react/react-in-jsx-scope": "off",
+			// Guards against server and browser formatting differently. The app only renders in the
+			// browser, so formatting dates and numbers while rendering is fine.
+			"react-doctor/no-locale-format-in-render": "off",
 			"import/no-unassigned-import": ["warn", { allow: ["**/*.css"] }],
 		},
 		env: {

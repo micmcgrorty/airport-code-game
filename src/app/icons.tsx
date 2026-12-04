@@ -46,6 +46,30 @@ export function SearchIcon(props: IconProps) {
 	);
 }
 
+export function CheckIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<path d="M20 6 9 17l-5-5" />
+		</Icon>
+	);
+}
+
+export function ArrowIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<path d="M5 12h14M13 6l6 6-6 6" />
+		</Icon>
+	);
+}
+
+export function ExternalIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<path d="M7 17 17 7M8 7h9v9" />
+		</Icon>
+	);
+}
+
 export function CameraIcon(props: IconProps) {
 	return (
 		<Icon {...props}>

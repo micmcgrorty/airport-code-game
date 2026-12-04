@@ -4,7 +4,13 @@ import styles from "./snap-button.module.css";
 
 // Opens the phone's rear camera (or a file picker on a computer). A file input works on every
 // phone without asking for camera permission, and its photo comes with the camera's full resolution.
-export function SnapButton({ onPhoto }: { onPhoto: (photo: ImageFile) => void }) {
+export function SnapButton({
+	label = "Snap a code",
+	onPhoto,
+}: {
+	label?: string;
+	onPhoto: (photo: ImageFile) => void;
+}) {
 	return (
 		<label className={styles.snap}>
 			<input
@@ -20,7 +26,7 @@ export function SnapButton({ onPhoto }: { onPhoto: (photo: ImageFile) => void })
 				}}
 			/>
 			<CameraIcon />
-			Snap a code
+			{label}
 		</label>
 	);
 }

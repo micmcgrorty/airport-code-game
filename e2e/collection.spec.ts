@@ -17,7 +17,7 @@ async function record(page: Page, code: string) {
 	await expect(page.getByLabel("Third letter")).toHaveValue("I", { timeout: 30_000 });
 	await page.getByLabel("Third letter").fill(code[2]);
 	await page.getByRole("button", { name: "Record sighting" }).click();
-	await page.getByRole("button", { name: "Snap another" }).click();
+	await page.getByRole("button", { name: "Back to your board" }).click();
 }
 
 // An airport's entry in the collection: the list item headed by its code.

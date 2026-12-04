@@ -2,78 +2,191 @@
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
+	gap: 18px;
+}
+
+.heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 	gap: 14px;
 }
 
+.heading h2 {
+	margin: 0;
+	font-family: var(--display-font);
+	font-size: 26px;
+	line-height: 1.15;
+}
+
+.hint {
+	margin: 6px 0 0;
+	color: var(--muted);
+}
+
 .crop {
-	align-self: center;
-	max-width: 100%;
-	max-height: 18dvh;
-	border-radius: 8px;
+	flex: none;
+	max-width: 96px;
+	max-height: 56px;
+	border-radius: 6px;
+	box-shadow: 0 0 0 2px var(--accent);
 }
 
 /* Split-flap tiles, like a departure board. */
 .tiles {
 	display: flex;
 	justify-content: center;
-	gap: 8px;
+	gap: 12px;
 	margin: 0;
 	padding: 0;
 	border: 0;
 }
 
 .tile {
-	width: 72px;
-	height: 92px;
+	width: min(98px, 26vw);
+	height: min(130px, 34vw);
 	padding: 0;
 	border: 2px solid transparent;
-	border-radius: 8px;
-	background: linear-gradient(var(--raised) 49%, var(--bg) 49%, var(--bg) 51%, var(--raised) 51%);
-	color: var(--accent);
+	border-radius: 10px;
+	background: linear-gradient(
+		var(--flap-top) calc(50% - 1px),
+		var(--flap-gap) calc(50% - 1px),
+		var(--flap-gap) calc(50% + 1px),
+		var(--flap-bottom) calc(50% + 1px)
+	);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.08),
+		0 3px 0 var(--flap-gap),
+		0 14px 28px rgb(0 0 0 / 0.45);
+	color: var(--text);
 	font-family: var(--board-font);
-	font-size: 56px;
-	font-weight: 700;
+	font-size: min(86px, 22vw);
+	font-weight: 800;
 	text-align: center;
 	caret-color: transparent;
+	cursor: pointer;
 }
 
 .tile:focus {
 	outline: none;
 	border-color: var(--accent);
+	color: var(--accent);
 }
 
-.hint {
+/* A boarding pass, torn across between where the airport is and what it scores. */
+.pass {
+	position: relative;
+	border: 1px solid var(--rule);
+	border-radius: var(--radius-large);
+	background: var(--surface);
+	box-shadow: var(--shadow-raised);
+}
+
+.where {
+	padding: 18px 20px 16px;
+}
+
+.passTop {
+	display: flex;
+	justify-content: space-between;
 	margin: 0;
-	text-align: center;
+}
+
+.where h2 {
+	margin: 8px 0 4px;
+	font-family: var(--display-font);
+	font-size: 22px;
+	line-height: 1.2;
+}
+
+.place {
+	margin: 0;
 	color: var(--muted);
 	font-size: 14px;
 }
 
-.card {
-	padding: 14px 16px;
-	border-radius: var(--radius);
-	background: var(--surface);
+/* The tear: a dashed line with a notch cut from each edge. */
+.stub {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0 16px;
+	padding: 16px 4px 18px;
+	border-top: 2px dashed var(--rule);
 }
 
-.card h2 {
+.stub::before,
+.stub::after {
+	content: "";
+	position: absolute;
+	top: -12px;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--bg);
+}
+
+.stub::before {
+	left: -28px;
+}
+
+.stub::after {
+	right: -28px;
+}
+
+.stub p {
 	margin: 0;
-	font-size: 20px;
 }
 
-.card p {
-	margin: 4px 0 0;
-	color: var(--muted);
-}
-
-.card .score {
-	color: var(--accent);
+.stub .tier {
+	margin: 6px 0 8px;
 	font-weight: 600;
+}
+
+.rarity {
+	display: flex;
+	gap: 3px;
+}
+
+.rarity span {
+	width: 14px;
+	height: 8px;
+	border-radius: 2px;
+	background: var(--rule);
+}
+
+.rarity .lit {
+	background: var(--accent);
+}
+
+.points {
+	display: flex;
+	flex-direction: column-reverse;
+	align-items: flex-end;
+	text-align: right;
+}
+
+.pointsValue {
+	margin-top: 4px;
+	font-family: var(--board-font);
+	font-size: 38px;
+	font-weight: 800;
+	line-height: 1;
+	color: var(--accent);
 }
 
 .notFound {
 	margin: 0;
-	padding: 14px 16px;
-	border-radius: var(--radius);
-	background: var(--surface);
+	padding: 18px 20px;
+	border: 1px dashed var(--rule);
+	border-radius: var(--radius-large);
 	color: var(--muted);
+}
+
+.actions {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
 }

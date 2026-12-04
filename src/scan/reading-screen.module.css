@@ -2,13 +2,38 @@
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
+	gap: 16px;
+}
+
+.title {
+	margin: 0;
+	font-family: var(--display-font);
+	font-size: 26px;
+}
+
+/* The crop, and below it the crop as the text reader sees it. */
+.crops {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
 	gap: 12px;
-	text-align: center;
+	padding: 18px;
+	border: 1px solid var(--rule);
+	border-radius: var(--radius-large);
+	background: var(--surface);
+	box-shadow: var(--shadow-raised);
 }
 
 .crop {
-	align-self: center;
 	max-width: 100%;
-	max-height: 30dvh;
+	max-height: 24dvh;
 	border-radius: 8px;
+}
+
+.failure {
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px dashed var(--rule);
+	border-radius: var(--radius);
+	color: var(--muted);
 }

@@ -3,8 +3,10 @@ import { use, useRef } from "react";
 import { countryName, loadAirports, type Airport } from "../airports/airports.ts";
 import type { ImageFile } from "../app/turn.ts";
 import { scoreAirport } from "../scoring/score-airport.ts";
+import { TIER_COUNT, tierRank } from "../scoring/tiers.ts";
 import buttons from "../app/buttons.module.css";
 import styles from "./confirm-screen.module.css";
+import { TurnProgress } from "./turn-progress.tsx";
 
 // The three tiles, in order. Letters can repeat ("AAA"), so a tile is known by its position.
 const POSITIONS = ["First", "Second", "Third"] as const;
@@ -30,7 +32,14 @@ export function ConfirmScreen({
 
 	return (
 		<section className={styles.screen}>
-			<img className={styles.crop} src={crop.url} alt="Your crop" />
+			<TurnProgress step="Check" />
+			<div className={styles.heading}>
+				<div>
+					<h2>Is this right?</h2>
+					<p className={styles.hint}>Tap a letter to fix a misread.</p>
+				</div>
+				<img className={styles.crop} src={crop.url} alt="Your crop" />
+			</div>
 			<fieldset aria-label="Letters read" className={styles.tiles}>
 				{POSITIONS.map((position, index) => (
 					<input
@@ -57,39 +66,70 @@ export function ConfirmScreen({
 					/>
 				))}
 			</fieldset>
-			<p className={styles.hint}>Tap a letter to fix it if it was misread.</p>
 			{airport ? (
-				<AirportCard airport={airport} />
+				<AirportPass airport={airport} />
 			) : (
 				<p className={styles.notFound}>
 					{code.length === 3 ? `${code} isn't an airport code.` : "Fill in all three letters."}
 				</p>
 			)}
-			<button
-				type="button"
-				className={buttons.primary}
-				disabled={!airport}
-				onClick={() => airport && onRecord(airport)}
-			>
-				Record sighting
-			</button>
-			<button type="button" className={buttons.secondary} onClick={onStartOver}>
-				Start over
-			</button>
+			<div className={styles.actions}>
+				<button
+					type="button"
+					className={buttons.primary}
+					disabled={!airport}
+					onClick={() => airport && onRecord(airport)}
+				>
+					Record sighting
+				</button>
+				<button type="button" className={buttons.quiet} onClick={onStartOver}>
+					Start over
+				</button>
+			</div>
 		</section>
 	);
 }
 
-function AirportCard({ airport }: { airport: Airport }) {
+// The airport the letters spell, as a boarding pass: where it is above the tear, and what it
+// scores on the stub.
+function AirportPass({ airport }: { airport: Airport }) {
 	let { tier, points } = scoreAirport(airport);
+	let rank = tierRank(points);
 	let place = [airport.city, countryName(airport.country)].filter(Boolean).join(", ");
 	return (
-		<div className={styles.card}>
-			<h2>{airport.name}</h2>
-			<p>{place}</p>
-			<p className={styles.score}>
-				{tier} · {points} points
-			</p>
+		<article className={styles.pass}>
+			<div className={styles.where}>
+				<p className={styles.passTop}>
+					<span className="label">It spells</span>
+					<span className="label">{airport.ident}</span>
+				</p>
+				<h2>{airport.name}</h2>
+				<p className={styles.place}>{place}</p>
+			</div>
+			<div className={styles.stub}>
+				<div>
+					<p className="label">
+						Tier {rank} of {TIER_COUNT}
+					</p>
+					<p className={styles.tier}>{tier}</p>
+					<Rarity rank={rank} />
+				</div>
+				<p className={styles.points}>
+					<span className={styles.pointsValue}>{points}</span>
+					<span className="label"> points</span>
+				</p>
+			</div>
+		</article>
+	);
+}
+
+// A bar per tier, lit up to this one's. It shows the "Tier 5 of 8" above it, so it's decoration.
+function Rarity({ rank }: { rank: number }) {
+	return (
+		<div className={styles.rarity} aria-hidden="true">
+			{Array.from({ length: TIER_COUNT }, (_, index) => (
+				<span key={`tier-${index + 1}`} className={index < rank ? styles.lit : undefined} />
+			))}
 		</div>
 	);
 }
