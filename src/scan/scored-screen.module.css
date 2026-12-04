@@ -1,7 +1,7 @@
 .screen {
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
+	gap: 12px;
 }
 
 .headline {
@@ -13,12 +13,12 @@
 }
 
 .headline h2 {
-	margin: 14px 0 0;
+	margin: 8px 0 0;
 	line-height: 0;
 }
 
 .news {
-	margin: 14px 0 0;
+	margin: 8px 0 0;
 	font-weight: 600;
 }
 
@@ -47,7 +47,7 @@
 .body {
 	display: flex;
 	gap: 16px;
-	padding: 18px;
+	padding: 14px 18px;
 }
 
 .where {
@@ -92,7 +92,7 @@
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 12px;
 	margin: 0;
-	padding: 14px 18px;
+	padding: 10px 18px 12px;
 	border-top: 2px dashed var(--rule);
 }
 
@@ -107,7 +107,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	min-height: 48px;
+	min-height: 44px;
 	padding: 0 18px;
 	border-top: 1px solid var(--rule);
 	font-size: 14px;
@@ -121,7 +121,7 @@
 	justify-content: space-between;
 	gap: 12px;
 	margin: 0;
-	padding: 14px 18px;
+	padding: 12px 18px;
 	border: 1px solid var(--rule);
 	border-radius: var(--radius);
 	background: var(--sunken);
@@ -149,5 +149,5 @@
 .actions {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 8px;
 }

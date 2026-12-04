@@ -61,6 +61,43 @@ it("says why the letters read aren't a code", async () => {
 	expect(await scanner.scan(crop)).toEqual({ kind: "too-long", word: "EDINBURGH" });
 });
 
+it("reads the crop once when finding its line gives a code", async () => {
+	let layouts: string[] = [];
+	let scanner = createScanner({
+		clean,
+		engine: fakeEngine(async (_, layout) => {
+			layouts.push(layout);
+			return "EDI";
+		}),
+	});
+	await scanner.scan(crop);
+	expect(layouts).toEqual(["line"]);
+});
+
+it("reads the crop as a raw line when finding its line doesn't give a code", async () => {
+	let read: [Blob, string][] = [];
+	let scanner = createScanner({
+		clean,
+		engine: fakeEngine(async (image, layout) => {
+			read.push([image, layout]);
+			return layout === "line" ? "" : "IRN";
+		}),
+	});
+	expect(await scanner.scan(crop)).toEqual({ kind: "code", code: "IRN" });
+	expect(read).toEqual([
+		[cleaned, "line"],
+		[cleaned, "raw-line"],
+	]);
+});
+
+it("says why the first read wasn't a code when neither read gives one", async () => {
+	let scanner = createScanner({
+		clean,
+		engine: fakeEngine(async (_, layout) => (layout === "line" ? "EDINBURGH" : "")),
+	});
+	expect(await scanner.scan(crop)).toEqual({ kind: "too-long", word: "EDINBURGH" });
+});
+
 it("shows the cleaned-up crop before reading it", async () => {
 	let events: string[] = [];
 	let scanner = createScanner({

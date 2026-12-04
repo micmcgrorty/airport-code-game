@@ -43,3 +43,10 @@ test("reads light letters on a dark sign", async ({ page }) => {
 	await expect(page.getByLabel("First letter")).toHaveValue("G");
 	await expect(page.getByLabel("Second letter")).toHaveValue("L");
 });
+
+test("reads slanted light letters on a coloured label, like a drinks can", async ({ page }) => {
+	await snapAndCrop(page, "bru-label.jpg", [415, 355, 815, 545]);
+	await expect(page.getByLabel("Third letter")).toHaveValue("U", { timeout: READ_TIMEOUT });
+	await expect(page.getByLabel("First letter")).toHaveValue("B");
+	await expect(page.getByLabel("Second letter")).toHaveValue("R");
+});
