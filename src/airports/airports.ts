@@ -3,8 +3,7 @@ export type AirportType =
 	| "medium_airport"
 	| "small_airport"
 	| "seaplane_base"
-	| "heliport"
-	| "balloonport";
+	| "heliport";
 
 // One airport, as public/airports.json describes it (see AGENTS.md), plus its code.
 export type Airport = {
