@@ -90,7 +90,7 @@ it("shows the score once the sighting is recorded", () => {
 		tier: "Major hub",
 		points: 10,
 		seenAt: new Date("2026-12-04T10:00:00Z"),
-		thumbnail: new Blob(["thumb"]),
+		thumbnail: "data:image/jpeg;base64,dGh1bWI=",
 	};
 	expect(turnReducer(readAs("EDI"), { type: "recorded", sighting })).toEqual({
 		stage: "scored",

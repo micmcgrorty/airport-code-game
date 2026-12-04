@@ -1,6 +1,7 @@
-import { Suspense, useReducer } from "react";
+import { Suspense, useReducer, useState } from "react";
 
 import { loadAirports } from "../airports/airports.ts";
+import { Collection } from "../collection/collection.tsx";
 import { ConfirmScreen } from "../scan/confirm-screen.tsx";
 import { CropScreen } from "../scan/crop-screen.tsx";
 import { readLetters, startReader } from "../scan/ocr.ts";
@@ -15,6 +16,8 @@ import { startTurn, turnReducer, type Turn } from "./turn.ts";
 
 export function App() {
 	let [turn, dispatch] = useReducer(turnReducer, undefined, startTurn);
+	// The player's sightings, read again from storage after each one is recorded.
+	let [collection, setCollection] = useState(() => sightings.list());
 
 	function startOver() {
 		releaseImages(turn);
@@ -28,15 +31,20 @@ export function App() {
 				<p>Spot three letters in the wild that make an airport code.</p>
 			</header>
 			{turn.stage === "snapping" && (
-				<SnapButton
-					onPhoto={(photo) => {
-						dispatch({ type: "photo-taken", photo });
-						// Loads the text reader and the airports while the player crops. A failure shows
-						// when they're needed.
-						startReader().catch(() => {});
-						loadAirports().catch(() => {});
-					}}
-				/>
+				<>
+					<SnapButton
+						onPhoto={(photo) => {
+							dispatch({ type: "photo-taken", photo });
+							// Loads the text reader and the airports while the player crops. A failure shows
+							// when they're needed.
+							startReader().catch(() => {});
+							loadAirports().catch(() => {});
+						}}
+					/>
+					<Suspense fallback={null}>
+						<Collection list={collection} />
+					</Suspense>
+				</>
 			)}
 			{turn.stage === "cropping" && (
 				<CropScreen
@@ -65,6 +73,7 @@ export function App() {
 						onRecord={async (airport) => {
 							let sighting = await sightings.record(airport, await makeThumbnail(turn.crop.blob));
 							releaseImages(turn);
+							setCollection(sightings.list());
 							dispatch({ type: "recorded", sighting });
 						}}
 						onStartOver={startOver}

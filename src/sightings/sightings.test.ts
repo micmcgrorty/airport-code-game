@@ -29,7 +29,7 @@ let edinburgh: Airport = {
 	lon: -3.3723,
 };
 
-let thumbnail = new Blob(["crop"], { type: "image/jpeg" });
+let thumbnail = "data:image/jpeg;base64,Y3JvcA==";
 
 it("lists a recorded sighting with the points it scored", async () => {
 	let sightings = createSightings(memoryStorage(), () => new Date("2026-12-04T10:00:00Z"));

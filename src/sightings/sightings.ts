@@ -9,8 +9,8 @@ export type Sighting = {
 	tier: string;
 	points: number;
 	seenAt: Date;
-	// The player's crop of the three letters.
-	thumbnail: Blob;
+	// A small JPEG of the player's crop of the three letters, as a data URL, so it can be shown as it is.
+	thumbnail: string;
 };
 
 // Where sightings are kept: IndexedDB in the app (see idb-storage.ts).
@@ -21,7 +21,7 @@ export type SightingStorage = {
 
 export function createSightings(storage: SightingStorage, now = () => new Date()) {
 	return {
-		async record(airport: Airport, thumbnail: Blob): Promise<Sighting> {
+		async record(airport: Airport, thumbnail: string): Promise<Sighting> {
 			let sighting = {
 				id: crypto.randomUUID(),
 				code: airport.code,
