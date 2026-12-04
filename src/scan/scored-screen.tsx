@@ -3,7 +3,12 @@ import { use, type ReactNode } from "react";
 import { countryName, loadAirports } from "../airports/airports.ts";
 import { Flaps } from "../app/flaps.tsx";
 import { ArrowIcon, ExternalIcon } from "../app/icons.tsx";
-import { totalScore, type Sighting } from "../sightings/sightings.ts";
+import {
+	sightingCount,
+	totalScore,
+	type AirportSightings,
+	type Sighting,
+} from "../sightings/sightings.ts";
 import buttons from "../app/buttons.module.css";
 import styles from "./scored-screen.module.css";
 
@@ -15,7 +20,7 @@ let dateFormat = new Intl.DateTimeFormat("en-GB", {
 let numberFormat = new Intl.NumberFormat("en-GB");
 
 // The points a sighting just scored, as a boarding pass, and the total they bring the score to.
-// list is every sighting, this one included.
+// list is the player's collection, this sighting included.
 export function ScoredScreen({
 	sighting,
 	list,
@@ -23,14 +28,14 @@ export function ScoredScreen({
 	onDone,
 }: {
 	sighting: Sighting;
-	list: Promise<Sighting[]>;
+	list: Promise<AirportSightings[]>;
 	snap: ReactNode;
 	onDone: () => void;
 }) {
 	let airport = use(loadAirports()).find(sighting.code);
-	let seen = use(list);
-	let times = seen.filter((other) => other.code === sighting.code).length;
-	let total = totalScore(seen);
+	let groups = use(list);
+	let times = groups.find((group) => group.code === sighting.code)?.count ?? 1;
+	let total = totalScore(groups);
 	let place = airport && [airport.city, countryName(airport.country)].filter(Boolean).join(", ");
 
 	return (
@@ -52,7 +57,7 @@ export function ScoredScreen({
 
 			<article className={styles.pass}>
 				<p className={styles.band}>
-					<span>Sighting nº {seen.length}</span>
+					<span>Sighting nº {sightingCount(groups)}</span>
 					<span>{dateFormat.format(sighting.seenAt)}</span>
 				</p>
 				<div className={styles.body}>

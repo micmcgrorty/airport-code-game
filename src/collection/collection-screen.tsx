@@ -3,7 +3,7 @@ import { use, useState } from "react";
 import { loadAirports, type Airports } from "../airports/airports.ts";
 import { BackIcon, SearchIcon } from "../app/icons.tsx";
 import buttons from "../app/buttons.module.css";
-import { groupByAirport, type AirportSightings, type Sighting } from "../sightings/sightings.ts";
+import { sightingCount, type AirportSightings } from "../sightings/sightings.ts";
 import { byTier, findAirports, sortAirports, type Sort } from "./browse.ts";
 import styles from "./collection-screen.module.css";
 
@@ -23,21 +23,21 @@ export function CollectionScreen({
 	list,
 	onBack,
 }: {
-	list: Promise<Sighting[]>;
+	list: Promise<AirportSightings[]>;
 	onBack: () => void;
 }) {
-	let seen = use(list);
+	let all = use(list);
 	let airports = use(loadAirports());
 	let [query, setQuery] = useState("");
 	let [sort, setSort] = useState<Sort>("rarest");
 	let [shown, setShown] = useState(PAGE);
 
-	let all = groupByAirport(seen);
 	let found = sortAirports(
 		findAirports(all, (code) => airports.find(code), query),
 		sort,
 	);
 	let page = found.slice(0, shown);
+	let seen = sightingCount(all);
 
 	return (
 		<section className={styles.screen} aria-labelledby="collection-heading">
@@ -48,8 +48,8 @@ export function CollectionScreen({
 				<h2 id="collection-heading">Your collection</h2>
 			</div>
 			<p className={styles.counts}>
-				{all.length} {all.length === 1 ? "airport" : "airports"} · {seen.length}{" "}
-				{seen.length === 1 ? "sighting" : "sightings"}
+				{all.length} {all.length === 1 ? "airport" : "airports"} · {seen}{" "}
+				{seen === 1 ? "sighting" : "sightings"}
 			</p>
 
 			<label className={styles.search}>

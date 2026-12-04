@@ -22,8 +22,8 @@ const AIRPORTS_FAILED = "Couldn't load the airports. Check your connection and t
 
 export function App() {
 	let [turn, dispatch] = useReducer(turnReducer, undefined, startTurn);
-	// The player's sightings, read again from storage after each one is recorded.
-	let [collection, setCollection] = useState(() => sightings.list());
+	// The player's collection, read again from storage after each sighting is recorded.
+	let [collection, setCollection] = useState(() => sightings.byAirport());
 	// Whether the player is looking through their whole collection, rather than the home screen.
 	let [browsing, setBrowsing] = useState(false);
 
@@ -70,7 +70,7 @@ export function App() {
 					message="Couldn't load your collection. Check your connection and try again."
 					onRetry={() => {
 						reloadAirports();
-						setCollection(sightings.list());
+						setCollection(sightings.byAirport());
 					}}
 				>
 					<Suspense fallback={null}>
@@ -83,7 +83,7 @@ export function App() {
 					message="Couldn't load your collection. Check your connection and try again."
 					onRetry={() => {
 						reloadAirports();
-						setCollection(sightings.list());
+						setCollection(sightings.byAirport());
 					}}
 					alongside={snap}
 				>
@@ -130,7 +130,7 @@ export function App() {
 							onRecord={async (airport) => {
 								let sighting = await sightings.record(airport, await makeThumbnail(turn.crop.blob));
 								releaseImages(turn);
-								setCollection(sightings.list());
+								setCollection(sightings.byAirport());
 								dispatch({ type: "recorded", sighting });
 							}}
 							onStartOver={startOver}

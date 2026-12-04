@@ -76,3 +76,40 @@ test("the home screen shows the top five airports, and the full collection finds
 	await page.getByRole("button", { name: "Back" }).click();
 	await expect(page.getByRole("button", { name: "See all 6 airports" })).toBeVisible();
 });
+
+test("sightings recorded before the collection kept summaries still count", async ({ page }) => {
+	// Stores sightings the way the app used to: version 1 of the database, one entry per sighting.
+	// It's done from a page that doesn't start the app, so the app opens the database after.
+	await page.goto("/favicon.svg");
+	await page.evaluate(async () => {
+		let thumbnail = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+		let old = [
+			{ code: "EDI", tier: "Major hub", points: 10, seenAt: new Date("2026-11-01T09:00:00Z") },
+			{ code: "BRR", tier: "Regional", points: 50, seenAt: new Date("2026-11-02T09:00:00Z") },
+			{ code: "EDI", tier: "Major hub", points: 10, seenAt: new Date("2026-11-03T09:00:00Z") },
+		];
+		let db = await new Promise<IDBDatabase>((resolve, reject) => {
+			let request = indexedDB.open("airport-code-hunt");
+			request.addEventListener("upgradeneeded", () =>
+				request.result.createObjectStore("sightings"),
+			);
+			request.addEventListener("success", () => resolve(request.result));
+			request.addEventListener("error", () => reject(request.error));
+		});
+		let transaction = db.transaction("sightings", "readwrite");
+		for (let sighting of old) {
+			let id = crypto.randomUUID();
+			transaction.objectStore("sightings").put({ id, ...sighting, thumbnail }, id);
+		}
+		await new Promise((resolve) => transaction.addEventListener("complete", resolve));
+		db.close();
+	});
+
+	await page.goto("/");
+	await expect(page.getByText("70 points", { exact: true })).toBeVisible();
+	await expect(entry(page, "EDI")).toContainText("×2");
+	await expect(entry(page, "BRR")).toContainText("×1");
+	await record(page, "EDI");
+	await expect(page.getByText("80 points", { exact: true })).toBeVisible();
+	await expect(entry(page, "EDI")).toContainText("×3");
+});

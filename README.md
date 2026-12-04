@@ -55,7 +55,7 @@ The whole table lives in `src/scoring/tiers.ts`, so balancing is a single-file c
 - CSS modules, with design tokens as CSS custom properties, and Inter, Space Grotesk and JetBrains Mono served from the site itself
 - [Vite+](https://viteplus.dev): Vite for dev and build, Vitest for unit tests, Oxlint and Oxfmt for linting and formatting
 - [Tesseract.js](https://tesseract.projectnaptha.com) for OCR, with its worker, core and English model served from the site itself
-- `idb-keyval` for IndexedDB, and `vite-plugin-pwa` (Workbox) for the manifest and service worker
+- `vite-plugin-pwa` (Workbox) for the manifest and service worker
 - Playwright for end-to-end tests on desktop and mobile Chromium, using generated photos of signs
 - GitHub Actions for CI, and Netlify for hosting and deploy previews
 
@@ -63,7 +63,7 @@ The whole table lives in `src/scoring/tiers.ts`, so balancing is a single-file c
 
 - **The camera is a file input** (`capture="environment"`), not `getUserMedia`: it needs no camera permission, gives the camera's full resolution and works on every phone.
 - **OCR runs in a web worker**, so the page stays responsive while it reads. The first scan downloads about 7 MB (the core build the browser supports and a 2.9 MB English model); after that it's cached. The files' path names the Tesseract package versions, so they're cached for good and an upgrade gets new URLs.
-- **Sightings are stored on the device** in IndexedDB, behind one small module, so it can be swapped for an API later.
+- **Sightings are stored on the device** in IndexedDB, behind one small module, so it can be swapped for an API later. Beside them it keeps a summary of each airport's (count, points, the latest sighting), updated in the same step as each new sighting, so the app reads one entry per airport instead of every sighting and its thumbnail.
 - **It works offline.** The service worker precaches the app and the airport data, and caches the OCR files the first time they're used, so after one scan online the whole game works without a connection.
 - **Failures are recoverable.** If the text reader or the airport data can't load (say, offline before the first scan), the app says so and offers Try again.
 - **Tests come first.** The logic (reading OCR text as a code, scoring, sightings, the crop maths, the image clean-up, the stages of a turn) has unit tests. The e2e suite plays whole turns against generated photos of signs, including real OCR, failures and offline play.
