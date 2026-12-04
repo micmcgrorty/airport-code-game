@@ -15,12 +15,17 @@ const POSITIONS = ["First", "Second", "Third"] as const;
 export function ConfirmScreen({
 	crop,
 	letters,
+	recording,
+	recordFailed,
 	onLetterChange,
 	onRecord,
 	onStartOver,
 }: {
 	crop: ImageFile;
 	letters: string[];
+	// Whether the sighting is being recorded, and whether recording it failed.
+	recording?: boolean;
+	recordFailed?: boolean;
 	onLetterChange: (position: number, letter: string) => void;
 	onRecord: (airport: Airport) => void;
 	onStartOver: () => void;
@@ -73,11 +78,16 @@ export function ConfirmScreen({
 					{code.length === 3 ? `${code} isn't an airport code.` : "Fill in all three letters."}
 				</p>
 			)}
+			{recordFailed && (
+				<p role="alert" className={styles.notFound}>
+					Couldn't record the sighting. Try again.
+				</p>
+			)}
 			<div className={styles.actions}>
 				<button
 					type="button"
 					className={buttons.primary}
-					disabled={!airport}
+					disabled={!airport || recording}
 					onClick={() => airport && onRecord(airport)}
 				>
 					Record sighting

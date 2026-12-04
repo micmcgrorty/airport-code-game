@@ -1,5 +1,4 @@
 import { CameraIcon } from "../app/icons.tsx";
-import type { ImageFile } from "../app/turn.ts";
 import styles from "./snap-button.module.css";
 
 // Opens the phone's rear camera (or a file picker on a computer). A file input works on every
@@ -9,7 +8,7 @@ export function SnapButton({
 	onPhoto,
 }: {
 	label?: string;
-	onPhoto: (photo: ImageFile) => void;
+	onPhoto: (photo: Blob) => void;
 }) {
 	return (
 		<label className={styles.snap}>
@@ -22,7 +21,7 @@ export function SnapButton({
 					let file = event.currentTarget.files?.[0];
 					// Cleared so picking the same photo again still counts as a change.
 					event.currentTarget.value = "";
-					if (file) onPhoto({ blob: file, url: URL.createObjectURL(file) });
+					if (file) onPhoto(file);
 				}}
 			/>
 			<CameraIcon />
