@@ -29,6 +29,23 @@ export function PlaneIcon(props: IconProps) {
 	);
 }
 
+export function BackIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<path d="m15 18-6-6 6-6" />
+		</Icon>
+	);
+}
+
+export function SearchIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<circle cx="11" cy="11" r="7" />
+			<path d="m20 20-3.5-3.5" />
+		</Icon>
+	);
+}
+
 export function CameraIcon(props: IconProps) {
 	return (
 		<Icon {...props}>

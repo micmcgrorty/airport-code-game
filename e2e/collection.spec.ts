@@ -54,3 +54,25 @@ test("the collection totals the score and counts each airport's sightings", asyn
 	await expect(page.getByText("270 points", { exact: true })).toBeVisible();
 	await expect(entry(page, "EDI")).toContainText("×2");
 });
+
+test("the home screen shows the top five airports, and the full collection finds the rest", async ({
+	page,
+}) => {
+	test.slow();
+	await page.goto("/");
+	for (let code of ["EDI", "EDA", "EDB", "EDE", "EDL", "EDN"]) await record(page, code);
+
+	// EDI and EDL, both major hubs, tie on points; EDI was seen longer ago, so it's left off.
+	await expect(page.getByRole("listitem")).toHaveCount(5);
+	await expect(entry(page, "EDI")).toBeHidden();
+	await page.getByRole("button", { name: "See all 6 airports" }).click();
+
+	await expect(page.getByRole("heading", { name: "Your collection" })).toBeVisible();
+	await expect(page.getByRole("listitem")).toHaveCount(6);
+	await page.getByLabel("Find an airport").fill("edinburgh");
+	await expect(page.getByRole("listitem")).toHaveCount(1);
+	await expect(entry(page, "EDI")).toContainText("Edinburgh Airport");
+
+	await page.getByRole("button", { name: "Back" }).click();
+	await expect(page.getByRole("button", { name: "See all 6 airports" })).toBeVisible();
+});

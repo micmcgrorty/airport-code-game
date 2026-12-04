@@ -1,6 +1,7 @@
 import { Suspense, useReducer, useState } from "react";
 
 import { loadAirports, reloadAirports } from "../airports/airports.ts";
+import { CollectionScreen } from "../collection/collection-screen.tsx";
 import { Board, Score } from "../collection/collection.tsx";
 import { ConfirmScreen } from "../scan/confirm-screen.tsx";
 import { CropScreen } from "../scan/crop-screen.tsx";
@@ -23,6 +24,13 @@ export function App() {
 	let [turn, dispatch] = useReducer(turnReducer, undefined, startTurn);
 	// The player's sightings, read again from storage after each one is recorded.
 	let [collection, setCollection] = useState(() => sightings.list());
+	// Whether the player is looking through their whole collection, rather than the home screen.
+	let [browsing, setBrowsing] = useState(false);
+
+	function browse(on: boolean) {
+		setBrowsing(on);
+		window.scrollTo(0, 0);
+	}
 
 	function startOver() {
 		releaseImages(turn);
@@ -58,7 +66,20 @@ export function App() {
 				<PlaneIcon />
 				<h1>Airport Code Hunt</h1>
 			</header>
-			{turn.stage === "snapping" && (
+			{turn.stage === "snapping" && browsing && (
+				<LoadBoundary
+					message="Couldn't load your collection. Check your connection and try again."
+					onRetry={() => {
+						reloadAirports();
+						setCollection(sightings.list());
+					}}
+				>
+					<Suspense fallback={null}>
+						<CollectionScreen list={collection} onBack={() => browse(false)} />
+					</Suspense>
+				</LoadBoundary>
+			)}
+			{turn.stage === "snapping" && !browsing && (
 				<LoadBoundary
 					message="Couldn't load your collection. Check your connection and try again."
 					onRetry={() => {
@@ -72,7 +93,7 @@ export function App() {
 					</Suspense>
 					{snap}
 					<Suspense fallback={null}>
-						<Board list={collection} />
+						<Board list={collection} onSeeAll={() => browse(true)} />
 					</Suspense>
 				</LoadBoundary>
 			)}

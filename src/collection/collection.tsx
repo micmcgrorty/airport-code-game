@@ -56,8 +56,8 @@ export function Score({ list }: { list: Promise<Sighting[]> }) {
 	);
 }
 
-// The airports that have scored most.
-export function Board({ list }: { list: Promise<Sighting[]> }) {
+// The airports that have scored most, with a way to see them all.
+export function Board({ list, onSeeAll }: { list: Promise<Sighting[]>; onSeeAll: () => void }) {
 	let seen = use(list);
 	if (seen.length === 0) {
 		return (
@@ -66,10 +66,10 @@ export function Board({ list }: { list: Promise<Sighting[]> }) {
 			</p>
 		);
 	}
-	return <Ranking groups={groupByAirport(seen)} />;
+	return <Ranking groups={groupByAirport(seen)} onSeeAll={onSeeAll} />;
 }
 
-function Ranking({ groups }: { groups: AirportSightings[] }) {
+function Ranking({ groups, onSeeAll }: { groups: AirportSightings[]; onSeeAll: () => void }) {
 	let airports = use(loadAirports());
 	return (
 		<section className={styles.board} aria-labelledby="board-heading">
@@ -111,6 +111,12 @@ function Ranking({ groups }: { groups: AirportSightings[] }) {
 						);
 					})}
 			</ul>
+			{groups.length > BOARD_SIZE && (
+				<button type="button" className={styles.seeAll} onClick={onSeeAll}>
+					See all {groups.length} airports
+					<span aria-hidden="true">→</span>
+				</button>
+			)}
 		</section>
 	);
 }
