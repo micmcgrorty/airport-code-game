@@ -1,0 +1,40 @@
+export type AirportType =
+	| "large_airport"
+	| "medium_airport"
+	| "small_airport"
+	| "seaplane_base"
+	| "heliport"
+	| "balloonport";
+
+// One airport, as public/airports.json describes it (see AGENTS.md), plus its code.
+export type Airport = {
+	code: string;
+	// OurAirports' identifier, which its airport page URLs use.
+	ident: string;
+	name: string;
+	city?: string;
+	// ISO 3166-1 alpha-2 code.
+	country: string;
+	type: AirportType;
+	scheduled: boolean;
+	lat: number;
+	lon: number;
+};
+
+export type Airports = {
+	find(code: string): Airport | undefined;
+};
+
+type AirportsFile = Record<string, Omit<Airport, "code">>;
+
+export async function fetchAirports(fetchFile: typeof fetch = fetch): Promise<Airports> {
+	let response = await fetchFile("/airports.json");
+	if (!response.ok) throw new Error(`Couldn't load the airports (HTTP ${response.status})`);
+	let file: AirportsFile = await response.json();
+	return {
+		find(code) {
+			let airport = file[code];
+			return airport && { code, ...airport };
+		},
+	};
+}

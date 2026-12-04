@@ -42,6 +42,7 @@ Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `d
 `src/` is organised by feature, with tests beside the code they test.
 
 - `app/`: the shell. `main.tsx` mounts the app and `app.tsx` is the top-level component.
+- `airports/`: the airport data. `airports.ts` defines `Airport` and `fetchAirports`, which loads `/airports.json` and finds an airport by code.
 - `scan/`: turning a photo into a code. `guess-code.ts` reads OCR text as exactly one three-letter word, or says why it doesn't count.
 
 ## Conventions
