@@ -2,7 +2,7 @@
 
 A mobile game: spot three letters out in the world that make an airport code, photograph them, and score points based on how obscure the airport is.
 
-Live at [airport-code-game.netlify.app](https://airport-code-game.netlify.app). Add it to your phone's home screen to play it like an app, offline included.
+Play it at [airports.micmcgrorty.dev](https://airports.micmcgrorty.dev). Add it to your phone's home screen to play it like an app, offline included.
 
 ## Game rules
 

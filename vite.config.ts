@@ -64,7 +64,8 @@ export default defineConfig({
 				// The app shell and the airports are precached. The OCR files (about 7 MB, of which each
 				// browser needs one core build) are cached the first time they're used instead.
 				globPatterns: ["**/*.{js,css,html,svg,png,woff2,webmanifest}", "airports.json"],
-				globIgnores: ["ocr/**"],
+				// The social preview is only fetched by link previews, never by the app.
+				globIgnores: ["ocr/**", "social-preview.png"],
 				maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
 				// The one page, offline. Other URLs still go to the network (and 404).
 				navigateFallback: "/index.html",
