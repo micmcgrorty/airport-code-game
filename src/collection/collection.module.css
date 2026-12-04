@@ -1,5 +1,5 @@
 .score {
-	padding: 20px;
+	padding: 16px 20px;
 	border: 1px solid var(--rule);
 	border-radius: var(--radius-large);
 	background: var(--surface);
@@ -10,7 +10,7 @@
 	display: flex;
 	align-items: flex-end;
 	gap: 10px;
-	margin: 12px 0 0;
+	margin: 10px 0 0;
 }
 
 .unit {
@@ -28,8 +28,8 @@
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 8px;
-	margin: 18px 0 0;
-	padding-top: 16px;
+	margin: 14px 0 0;
+	padding-top: 12px;
 	border-top: 1px dashed var(--rule);
 }
 
@@ -67,7 +67,7 @@
 
 .boardHeading {
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
 	margin-bottom: 4px;
@@ -89,7 +89,7 @@
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	padding: 12px 0;
+	padding: 8px 0;
 	border-top: 1px solid var(--rule);
 }
 
@@ -143,18 +143,18 @@
 	color: var(--accent);
 }
 
+/* A full-size tap target that doesn't make the heading taller. */
 .seeAll {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	width: 100%;
-	min-height: 48px;
+	gap: 6px;
+	min-height: 44px;
+	margin: -10px 0;
 	padding: 0;
 	border: 0;
-	border-top: 1px solid var(--rule);
 	background: transparent;
 	color: var(--accent);
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 600;
 	cursor: pointer;
 }

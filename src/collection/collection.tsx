@@ -79,7 +79,13 @@ function Ranking({ groups, onSeeAll }: { groups: AirportSightings[]; onSeeAll: (
 		<section className={styles.board} aria-labelledby="board-heading">
 			<div className={styles.boardHeading}>
 				<h2 id="board-heading">Your board</h2>
-				{groups.length > BOARD_SIZE && <p className="label">Top {BOARD_SIZE} by points</p>}
+				{groups.length > BOARD_SIZE && (
+					// In the heading rather than below the board, so a full board fits on a phone.
+					<button type="button" className={styles.seeAll} onClick={onSeeAll}>
+						See all {groups.length} airports
+						<span aria-hidden="true">→</span>
+					</button>
+				)}
 			</div>
 			<ul className={styles.list}>
 				{rankByPoints(groups)
@@ -115,12 +121,6 @@ function Ranking({ groups, onSeeAll }: { groups: AirportSightings[]; onSeeAll: (
 						);
 					})}
 			</ul>
-			{groups.length > BOARD_SIZE && (
-				<button type="button" className={styles.seeAll} onClick={onSeeAll}>
-					See all {groups.length} airports
-					<span aria-hidden="true">→</span>
-				</button>
-			)}
 		</section>
 	);
 }
