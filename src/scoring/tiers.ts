@@ -19,5 +19,4 @@ export const TIERS: Record<AirportType, Tier | { scheduled: Tier; unscheduled: T
 	},
 	seaplane_base: { name: "Seaplane base", points: 400 },
 	heliport: { name: "Heliport", points: 500 },
-	balloonport: { name: "Balloonport", points: 1000 },
 };

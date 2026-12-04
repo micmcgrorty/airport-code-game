@@ -20,7 +20,6 @@ it.each([
 	["seaplane_base", false, "Seaplane base", 400],
 	["heliport", true, "Heliport", 500],
 	["heliport", false, "Heliport", 500],
-	["balloonport", false, "Balloonport", 1000],
 ] as const)("scores a %s (scheduled: %s) as %s, %i points", (type, scheduled, tier, points) => {
 	expect(scoreAirport({ type, scheduled })).toEqual({ tier, points });
 });

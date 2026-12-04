@@ -18,14 +18,7 @@ it("has about 9,000 airports", () => {
 
 it("leaves out closed airports and keeps only known types", () => {
 	let types = new Set(Object.values(airports).map((airport) => airport.type));
-	let known = [
-		"large_airport",
-		"medium_airport",
-		"small_airport",
-		"seaplane_base",
-		"heliport",
-		"balloonport",
-	];
+	let known = ["large_airport", "medium_airport", "small_airport", "seaplane_base", "heliport"];
 	expect([...types].filter((type) => typeof type !== "string" || !known.includes(type))).toEqual(
 		[],
 	);
