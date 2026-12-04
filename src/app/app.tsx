@@ -1,7 +1,7 @@
 import { Suspense, useReducer, useState } from "react";
 
 import { loadAirports, reloadAirports } from "../airports/airports.ts";
-import { Collection } from "../collection/collection.tsx";
+import { Board, Score } from "../collection/collection.tsx";
 import { ConfirmScreen } from "../scan/confirm-screen.tsx";
 import { CropScreen } from "../scan/crop-screen.tsx";
 import { readLetters, startReader } from "../scan/ocr.ts";
@@ -67,8 +67,12 @@ export function App() {
 					}}
 					alongside={snap}
 				>
-					<Suspense fallback={snap}>
-						<Collection list={collection} snap={snap} />
+					<Suspense fallback={null}>
+						<Score list={collection} />
+					</Suspense>
+					{snap}
+					<Suspense fallback={null}>
+						<Board list={collection} />
 					</Suspense>
 				</LoadBoundary>
 			)}

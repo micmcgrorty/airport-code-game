@@ -1,4 +1,4 @@
-import { use, type ReactNode } from "react";
+import { use } from "react";
 
 import { loadAirports } from "../airports/airports.ts";
 import { Flaps } from "../app/flaps.tsx";
@@ -15,26 +15,14 @@ import styles from "./collection.module.css";
 // How many airports the home screen's board shows.
 const BOARD_SIZE = 5;
 
-// The home screen: the player's score, the snap button, and the airports that have scored most.
-export function Collection({ list, snap }: { list: Promise<Sighting[]>; snap: ReactNode }) {
+// The home screen shows the player's score, then the snap button, then their board. The snap
+// button goes between them, outside what waits for the sightings to load, so it's never swapped
+// for a new one while a photo is being picked.
+
+// The total score, and counts of what's been spotted.
+export function Score({ list }: { list: Promise<Sighting[]> }) {
 	let seen = use(list);
 	let groups = groupByAirport(seen);
-	return (
-		<>
-			<Score seen={seen} groups={groups} />
-			{snap}
-			{seen.length === 0 ? (
-				<p className={styles.empty}>
-					No sightings yet. Spot three letters in the wild that make an airport code, and snap them.
-				</p>
-			) : (
-				<Board groups={groups} />
-			)}
-		</>
-	);
-}
-
-function Score({ seen, groups }: { seen: Sighting[]; groups: AirportSightings[] }) {
 	let total = totalScore(seen);
 	let best = rarest(groups);
 	return (
@@ -68,7 +56,20 @@ function Score({ seen, groups }: { seen: Sighting[]; groups: AirportSightings[] 
 	);
 }
 
-function Board({ groups }: { groups: AirportSightings[] }) {
+// The airports that have scored most.
+export function Board({ list }: { list: Promise<Sighting[]> }) {
+	let seen = use(list);
+	if (seen.length === 0) {
+		return (
+			<p className={styles.empty}>
+				No sightings yet. Spot three letters in the wild that make an airport code, and snap them.
+			</p>
+		);
+	}
+	return <Ranking groups={groupByAirport(seen)} />;
+}
+
+function Ranking({ groups }: { groups: AirportSightings[] }) {
 	let airports = use(loadAirports());
 	return (
 		<section className={styles.board} aria-labelledby="board-heading">
