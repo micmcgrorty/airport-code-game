@@ -11,9 +11,9 @@ it("moves on to cropping once a photo is taken", () => {
 	});
 });
 
-it("goes back to snapping when the player retakes the photo", () => {
+it("goes back to snapping when the player starts over", () => {
 	let cropping = turnReducer(startTurn(), { type: "photo-taken", photo });
-	expect(turnReducer(cropping, { type: "retake" })).toEqual({ stage: "snapping" });
+	expect(turnReducer(cropping, { type: "start-over" })).toEqual({ stage: "snapping" });
 });
 
 it("moves on to reading the letters once the photo is cropped", () => {
@@ -56,6 +56,44 @@ it("moves on to confirming with what the letters were read as", () => {
 		stage: "confirming",
 		photo,
 		crop,
-		guess: { kind: "code", code: "EDI" },
+		letters: ["E", "D", "I"],
+	});
+});
+
+// A turn that has read the given text from the photo.
+function readAs(text: string) {
+	let crop = { blob: new Blob(["crop"]), url: "blob:crop" };
+	let reading = turnReducer(turnReducer(startTurn(), { type: "photo-taken", photo }), {
+		type: "cropped",
+		crop,
+	});
+	return turnReducer(reading, { type: "read", text });
+}
+
+it("says why the letters read don't count, rather than offering them to confirm", () => {
+	expect(readAs("EDINBURGH")).toMatchObject({
+		stage: "unreadable",
+		guess: { kind: "too-long", word: "EDINBURGH" },
+	});
+});
+
+it("lets the player fix a misread letter", () => {
+	expect(
+		turnReducer(readAs("EDI"), { type: "letter-changed", position: 2, letter: "N" }),
+	).toMatchObject({ stage: "confirming", letters: ["E", "D", "N"] });
+});
+
+it("shows the score once the sighting is recorded", () => {
+	let sighting = {
+		id: "1",
+		code: "EDI",
+		tier: "Major hub",
+		points: 10,
+		seenAt: new Date("2026-12-04T10:00:00Z"),
+		thumbnail: new Blob(["thumb"]),
+	};
+	expect(turnReducer(readAs("EDI"), { type: "recorded", sighting })).toEqual({
+		stage: "scored",
+		sighting,
 	});
 });

@@ -38,3 +38,22 @@ export async function fetchAirports(fetchFile: typeof fetch = fetch): Promise<Ai
 		},
 	};
 }
+
+let loading: Promise<Airports> | undefined;
+
+// The airports, fetched once and shared across the app. A failed fetch isn't kept, so asking
+// again retries.
+export function loadAirports(): Promise<Airports> {
+	loading ??= fetchAirports().catch((error: unknown) => {
+		loading = undefined;
+		throw error;
+	});
+	return loading;
+}
+
+let regionNames = new Intl.DisplayNames(["en-GB"], { type: "region" });
+
+// The name of a country, from the ISO code the data uses.
+export function countryName(code: string): string {
+	return regionNames.of(code) ?? code;
+}

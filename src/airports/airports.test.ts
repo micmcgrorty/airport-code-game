@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
-import { fetchAirports } from "./airports.ts";
+import { countryName, fetchAirports } from "./airports.ts";
 
 // Answers like the server does for /airports.json, with a two-airport file.
 function serve(file: unknown, status = 200): typeof fetch {
@@ -44,4 +44,9 @@ it("fails when the file can't be fetched, rather than finding no airports", asyn
 	await expect(fetchAirports(serve("Not found", 404))).rejects.toThrow(
 		"Couldn't load the airports (HTTP 404)",
 	);
+});
+
+it("names an airport's country in British English", () => {
+	expect(countryName("GB")).toBe("United Kingdom");
+	expect(countryName("US")).toBe("United States");
 });

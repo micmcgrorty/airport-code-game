@@ -31,15 +31,15 @@ test("reads the three letters on a sign, with the reader served from the site it
 		}
 	});
 	await snapAndCrop(page, "edi-sign.jpg", [520, 410, 800, 560]);
-	await expect(page.getByRole("group", { name: "Letters read" })).toHaveText("EDI", {
-		timeout: READ_TIMEOUT,
-	});
+	await expect(page.getByLabel("Third letter")).toHaveValue("I", { timeout: READ_TIMEOUT });
+	await expect(page.getByLabel("First letter")).toHaveValue("E");
+	await expect(page.getByLabel("Second letter")).toHaveValue("D");
 	expect(elsewhere).toEqual([]);
 });
 
 test("reads light letters on a dark sign", async ({ page }) => {
 	await snapAndCrop(page, "gla-sign.jpg", [480, 410, 840, 565]);
-	await expect(page.getByRole("group", { name: "Letters read" })).toHaveText("GLA", {
-		timeout: READ_TIMEOUT,
-	});
+	await expect(page.getByLabel("Third letter")).toHaveValue("A", { timeout: READ_TIMEOUT });
+	await expect(page.getByLabel("First letter")).toHaveValue("G");
+	await expect(page.getByLabel("Second letter")).toHaveValue("L");
 });

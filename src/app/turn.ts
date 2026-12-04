@@ -1,24 +1,36 @@
 import { guessCode, type Guess } from "../scan/guess-code.ts";
+import type { Sighting } from "../sightings/sightings.ts";
 
 // An image the app holds in memory, with an object URL to show it by.
 export type ImageFile = { blob: Blob; url: string };
 
 // Where a turn is (see README "How a turn works"): snap a photo, crop it to the three letters,
-// read them, then confirm what was read.
+// read them, then confirm them (fixing any misread letter) and score the sighting.
 export type Turn =
 	| { stage: "snapping" }
 	| { stage: "cropping"; photo: ImageFile }
 	// cleaned is the crop as OCR sees it, once it's been cleaned up.
 	| { stage: "reading"; photo: ImageFile; crop: ImageFile; cleaned?: ImageFile }
-	| { stage: "confirming"; photo: ImageFile; crop: ImageFile; guess: Guess };
+	| { stage: "confirming"; photo: ImageFile; crop: ImageFile; letters: string[] }
+	// What was read isn't a three-letter word; guess says why.
+	| {
+			stage: "unreadable";
+			photo: ImageFile;
+			crop: ImageFile;
+			guess: Exclude<Guess, { kind: "code" }>;
+	  }
+	| { stage: "scored"; sighting: Sighting };
 
 export type TurnAction =
 	| { type: "photo-taken"; photo: ImageFile }
-	| { type: "retake" }
+	| { type: "start-over" }
 	| { type: "cropped"; crop: ImageFile }
 	| { type: "cleaned"; cleaned: ImageFile }
 	// text is what OCR read.
-	| { type: "read"; text: string };
+	| { type: "read"; text: string }
+	// position is 0, 1 or 2; letter is A–Z, or "" when the player clears the tile.
+	| { type: "letter-changed"; position: number; letter: string }
+	| { type: "recorded"; sighting: Sighting };
 
 export function startTurn(): Turn {
 	return { stage: "snapping" };
@@ -28,7 +40,7 @@ export function turnReducer(turn: Turn, action: TurnAction): Turn {
 	switch (action.type) {
 		case "photo-taken":
 			return { stage: "cropping", photo: action.photo };
-		case "retake":
+		case "start-over":
 			return startTurn();
 		case "cropped":
 			return turn.stage === "cropping"
@@ -36,10 +48,20 @@ export function turnReducer(turn: Turn, action: TurnAction): Turn {
 				: turn;
 		case "cleaned":
 			return turn.stage === "reading" ? { ...turn, cleaned: action.cleaned } : turn;
-		case "read":
-			return turn.stage === "reading"
-				? { stage: "confirming", photo: turn.photo, crop: turn.crop, guess: guessCode(action.text) }
+		case "read": {
+			if (turn.stage !== "reading") return turn;
+			let { photo, crop } = turn;
+			let guess = guessCode(action.text);
+			return guess.kind === "code"
+				? { stage: "confirming", photo, crop, letters: guess.code.split("") }
+				: { stage: "unreadable", photo, crop, guess };
+		}
+		case "letter-changed":
+			return turn.stage === "confirming"
+				? { ...turn, letters: turn.letters.with(action.position, action.letter) }
 				: turn;
+		case "recorded":
+			return { stage: "scored", sighting: action.sighting };
 		default:
 			return action satisfies never;
 	}
