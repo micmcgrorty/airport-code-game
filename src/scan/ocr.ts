@@ -29,6 +29,8 @@ async function createReader() {
 			corePath: OCR_PATH,
 			langPath: OCR_PATH,
 			workerBlobURL: false,
+			// The service worker caches the model, so Tesseract.js needn't keep its own copy too.
+			cacheMethod: "none",
 			// Without it, Tesseract.js throws errors from its message handler, uncaught. Later errors,
 			// while reading, also reject recognize().
 			errorHandler: (error) => fail?.(error),

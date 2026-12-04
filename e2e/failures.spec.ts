@@ -16,6 +16,9 @@ async function snapAndCrop(page: Page, fixture: string, [left, top, right, botto
 	await page.getByRole("button", { name: "Read the letters" }).click();
 }
 
+// These tests fail requests with page.route, which can't see requests the service worker answers.
+test.use({ serviceWorkers: "block" });
+
 const EDI = [520, 410, 800, 560];
 // The first scan loads the text reader, so it gets longer than the usual 5 seconds.
 const READ_TIMEOUT = 30_000;
@@ -31,13 +34,13 @@ test("a longer word doesn't count, and the player can crop again", async ({ page
 });
 
 test("if the text reader can't load, the player can try again", async ({ page }) => {
-	await page.route("**/ocr/eng.traineddata.gz", (route) => route.abort("internetdisconnected"));
+	await page.route("**/ocr/**/eng.traineddata.gz", (route) => route.abort("internetdisconnected"));
 	await snapAndCrop(page, "edi-sign.jpg", EDI);
 	await expect(page.getByText("Couldn't load the text reader.")).toBeVisible({
 		timeout: READ_TIMEOUT,
 	});
 
-	await page.unroute("**/ocr/eng.traineddata.gz");
+	await page.unroute("**/ocr/**/eng.traineddata.gz");
 	await page.getByRole("button", { name: "Try again" }).click();
 	await expect(page.getByLabel("Third letter")).toHaveValue("I", { timeout: READ_TIMEOUT });
 });

@@ -14,3 +14,10 @@ NODE_VERSION = "24"
 for = "/assets/*"
 [headers.values]
 Cache-Control = "public, max-age=31536000, immutable"
+
+# The OCR files' path names the Tesseract package versions (src/scan/ocr-path.ts), so they can be
+# cached forever too.
+[[headers]]
+for = "/ocr/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
