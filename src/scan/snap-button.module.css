@@ -1,12 +1,19 @@
+/* Drawn like buttons.module.css's primary button, a size up: it's the game's main action. */
 .snap {
-	display: grid;
-	place-items: center;
-	min-height: 64px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 60px;
 	border-radius: var(--radius);
 	background: var(--accent);
 	color: var(--on-accent);
-	font-size: 20px;
+	font-family: var(--display-font);
+	font-size: 18px;
 	font-weight: 700;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.5),
+		0 10px 24px rgb(255 205 28 / 0.16);
 	cursor: pointer;
 }
 

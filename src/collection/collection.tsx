@@ -14,7 +14,9 @@ export function Collection({ list }: { list: Promise<Sighting[]> }) {
 				<p className={styles.total}>{totalScore(seen)} points</p>
 			</div>
 			{seen.length === 0 ? (
-				<p className={styles.empty}>No sightings yet. Snap your first code!</p>
+				<p className={styles.empty}>
+					No sightings yet. Spot three letters in the wild that make an airport code, and snap them.
+				</p>
 			) : (
 				<Airports seen={seen} />
 			)}

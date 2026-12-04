@@ -1,3 +1,4 @@
+import { CameraIcon } from "../app/icons.tsx";
 import type { ImageFile } from "../app/turn.ts";
 import styles from "./snap-button.module.css";
 
@@ -18,6 +19,7 @@ export function SnapButton({ onPhoto }: { onPhoto: (photo: ImageFile) => void })
 					if (file) onPhoto({ blob: file, url: URL.createObjectURL(file) });
 				}}
 			/>
+			<CameraIcon />
 			Snap a code
 		</label>
 	);

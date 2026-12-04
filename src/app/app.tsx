@@ -13,6 +13,7 @@ import { UnreadableScreen } from "../scan/unreadable-screen.tsx";
 import { sightings } from "../sightings/store.ts";
 import { makeThumbnail } from "../sightings/thumbnail.ts";
 import styles from "./app.module.css";
+import { PlaneIcon } from "./icons.tsx";
 import { LoadBoundary } from "./load-boundary.tsx";
 import { startTurn, turnReducer, type ImageFile, type Turn } from "./turn.ts";
 
@@ -42,8 +43,8 @@ export function App() {
 	return (
 		<main className={styles.page}>
 			<header className={styles.header}>
+				<PlaneIcon />
 				<h1>Airport Code Hunt</h1>
-				<p>Spot three letters in the wild that make an airport code.</p>
 			</header>
 			{turn.stage === "snapping" && (
 				<>
