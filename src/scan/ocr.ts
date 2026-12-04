@@ -28,11 +28,18 @@ export const tesseract: Engine = {
 			}),
 			failure,
 		]);
-		await worker.setParameters({
-			// The crop is one line of capital letters.
-			tessedit_pageseg_mode: PSM.SINGLE_LINE,
-			tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-		});
-		return async (cleaned) => (await worker.recognize(cleaned)).data.text;
+		// The crop is capital letters.
+		await worker.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" });
+		return async (cleaned, layout) => {
+			// The worker runs its jobs in the order they're sent, so sending both at once keeps the
+			// layout with its crop even if another scan is reading too.
+			let [, result] = await Promise.all([
+				worker.setParameters({
+					tessedit_pageseg_mode: layout === "line" ? PSM.SINGLE_LINE : PSM.RAW_LINE,
+				}),
+				worker.recognize(cleaned),
+			]);
+			return result.data.text;
+		};
 	},
 };

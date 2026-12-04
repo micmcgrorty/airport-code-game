@@ -16,9 +16,9 @@ Play it at [airports.micmcgrorty.dev](https://airports.micmcgrorty.dev). Add it 
 ## How a turn works
 
 1. **Snap:** take a photo. On a phone, this opens the rear camera.
-2. **Crop:** drag a box tightly around the three letters. A tight crop makes the biggest difference to OCR accuracy.
-3. **Clean up:** the crop is scaled to a set height, turned grey, given full contrast, flipped if the sign is light-on-dark, and given a white margin.
-4. **Read:** Tesseract.js reads the crop as one line of capital letters. It starts loading as soon as a photo is picked, so it's usually ready by the time the crop is.
+2. **Crop:** drag a box tightly around the three letters. A tight crop makes the biggest difference to OCR accuracy. The crop is cut out scaled down to at most 240 pixels tall, which is all reading it needs.
+3. **Clean up:** the crop is scaled to a set height and turned black and white, flipped if its edge is dark (so the letters are dark on light), sheared upright if the letters slant, and given a white margin.
+4. **Read:** Tesseract.js reads the crop as one line of capital letters, first finding the line in it and, if that doesn't give three letters, reading the whole crop as the line (each reads some letters the other misses). It starts loading as soon as a photo is picked, so it's usually ready by the time the crop is.
 5. **Check the word:** only exactly one three-letter word counts. Anything else (a longer word, too few letters, more than one word, nothing at all) is explained rather than guessed at, with the option to crop again or retake the photo.
 6. **Confirm:** the letters show on three split-flap tiles, with the airport they spell, where it is, and what it scores. Tap a tile to fix a misread letter. Letters that aren't an airport code can't be recorded.
 7. **Score:** record the sighting. It keeps the points it scored then and a small thumbnail of the crop. The score screen shows the points won and the new total, and Snap another goes straight back to the camera.

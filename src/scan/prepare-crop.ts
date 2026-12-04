@@ -1,4 +1,12 @@
-import { addMargin, darkTextOnLight, stretchContrast, toGrey, type Grey } from "./clean-up.ts";
+import {
+	addMargin,
+	blackAndWhite,
+	darkTextOnLight,
+	findSlant,
+	toGrey,
+	unslant,
+	type Grey,
+} from "./clean-up.ts";
 
 // The crop is scaled to this height before clean-up, so the letters are a size Tesseract reads well
 // however close the photo was taken.
@@ -6,7 +14,8 @@ const HEIGHT = 96;
 const MARGIN = 24;
 
 // Cleans up the player's crop for OCR (see README "How a turn works"): scaled to a set height,
-// grey, full contrast, dark letters on light, with a white margin. Returns a PNG.
+// black and white, dark letters on light, stood upright if they slant, with a white margin.
+// Returns a PNG.
 export async function prepareCrop(crop: Blob): Promise<Blob> {
 	let bitmap = await createImageBitmap(crop);
 	let width = Math.max(1, Math.round((bitmap.width * HEIGHT) / bitmap.height));
@@ -17,7 +26,8 @@ export async function prepareCrop(crop: Blob): Promise<Blob> {
 	bitmap.close();
 
 	let grey = toGrey(context.getImageData(0, 0, width, HEIGHT));
-	let cleaned = addMargin(darkTextOnLight(stretchContrast(grey)), MARGIN);
+	let letters = darkTextOnLight(blackAndWhite(grey));
+	let cleaned = addMargin(unslant(letters, findSlant(letters)), MARGIN);
 
 	let out = new OffscreenCanvas(cleaned.width, cleaned.height);
 	out.getContext("2d")!.putImageData(toImageData(cleaned), 0, 0);

@@ -25,7 +25,7 @@ _Avoid_: selection, cut-out
 ### Reading the letters
 
 **Cleaned crop**:
-The crop as the reader sees it: scaled, grey, full contrast, dark letters on light, with a white margin.
+The crop as the reader sees it: scaled, black and white, dark letters on light, stood upright if they slant, with a white margin.
 _Avoid_: processed image, OCR image
 
 **Reader**:
