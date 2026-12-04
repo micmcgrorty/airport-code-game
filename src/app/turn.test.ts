@@ -15,3 +15,13 @@ it("goes back to snapping when the player retakes the photo", () => {
 	let cropping = turnReducer(startTurn(), { type: "photo-taken", photo });
 	expect(turnReducer(cropping, { type: "retake" })).toEqual({ stage: "snapping" });
 });
+
+it("moves on to reading the letters once the photo is cropped", () => {
+	let crop = { blob: new Blob(["crop"], { type: "image/jpeg" }), url: "blob:crop" };
+	let cropping = turnReducer(startTurn(), { type: "photo-taken", photo });
+	expect(turnReducer(cropping, { type: "cropped", crop })).toEqual({
+		stage: "reading",
+		photo,
+		crop,
+	});
+});

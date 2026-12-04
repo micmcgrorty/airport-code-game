@@ -1,6 +1,7 @@
 import { useReducer } from "react";
 
 import { CropScreen } from "../scan/crop-screen.tsx";
+import { ReadingScreen } from "../scan/reading-screen.tsx";
 import { SnapButton } from "../scan/snap-button.tsx";
 import styles from "./app.module.css";
 import { startTurn, turnReducer } from "./turn.ts";
@@ -20,12 +21,14 @@ export function App() {
 			{turn.stage === "cropping" && (
 				<CropScreen
 					photo={turn.photo}
+					onCrop={(crop) => dispatch({ type: "cropped", crop })}
 					onRetake={() => {
 						URL.revokeObjectURL(turn.photo.url);
 						dispatch({ type: "retake" });
 					}}
 				/>
 			)}
+			{turn.stage === "reading" && <ReadingScreen crop={turn.crop} />}
 		</main>
 	);
 }

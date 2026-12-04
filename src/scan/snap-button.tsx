@@ -1,9 +1,9 @@
-import type { Photo } from "../app/turn.ts";
+import type { ImageFile } from "../app/turn.ts";
 import styles from "./snap-button.module.css";
 
 // Opens the phone's rear camera (or a file picker on a computer). A file input works on every
 // phone without asking for camera permission, and its photo comes with the camera's full resolution.
-export function SnapButton({ onPhoto }: { onPhoto: (photo: Photo) => void }) {
+export function SnapButton({ onPhoto }: { onPhoto: (photo: ImageFile) => void }) {
 	return (
 		<label className={styles.snap}>
 			<input
