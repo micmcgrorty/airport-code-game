@@ -52,6 +52,7 @@ jobs:
           }
           check / 200
           check /favicon.svg 200
+          check /social-preview.png 200
           check /manifest.webmanifest 200
           check /sw.js 200
           check /airports.json 200

@@ -25,7 +25,11 @@ npm scripts must not use `&&` or inline env vars, because they need to run under
 
 ## Deploying
 
-Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `dist/` using Node 24, and the build writes the commit SHA to `/version.txt`. There's one page, so Netlify's default routing is enough: anything that isn't a file in `dist/` gets a 404. Files in `/assets/` are fingerprinted by Vite, so they're cached for a year. Each PR gets a deploy preview, and the "Deploy preview" workflow waits for the preview to serve the PR's commit, checks status codes and asset caching, then runs the e2e suite against it. It needs the repository variable `NETLIFY_SITE_NAME`.
+The site is live at https://airports.micmcgrorty.dev. Netlify builds and hosts it (`netlify.toml`): `npm run build` publishes `dist/` using Node 24, and the build writes the commit SHA to `/version.txt`. There's one page, so Netlify's default routing is enough: anything that isn't a file in `dist/` gets a 404. Files in `/assets/` are fingerprinted by Vite, so they're cached for a year. Each PR gets a deploy preview, and the "Deploy preview" workflow waits for the preview to serve the PR's commit, checks status codes and asset caching, then runs the e2e suite against it. It needs the repository variable `NETLIFY_SITE_NAME`.
+
+### Link preview
+
+`index.html` has Open Graph and Twitter card tags, so a shared link shows a card. Their URLs must be absolute, so they name the live domain; change them if it moves. The card's image is `public/social-preview.png` (1200×630, PNG, since most sites won't show SVG), rendered once with Playwright from a page in the app's style, like the icons. It shows real airports and their tiers' points, so check it if the tiers change. The service worker doesn't precache it, because the app never shows it.
 
 ## Airport data
 
