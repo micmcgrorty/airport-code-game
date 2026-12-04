@@ -11,9 +11,10 @@ npm run build      # vp build → dist/
 npm run preview    # vp preview, serves dist/ on port 4173
 npm run check      # vp check: format, lint and type check
 npm run fix        # vp check --fix: format and apply lint fixes
+npm test           # Vitest unit tests in src/
 ```
 
-Run `npm run check` before committing. It must pass with no warnings. Lint and format settings live in `vite.config.ts` (`lint` and `fmt` blocks); there are no separate `.oxlintrc` or `.oxfmtrc` files. The `lint` block also loads React Doctor (`oxlint-plugin-react-doctor`) as a JS plugin with its recommended rules, minus its copies of Oxlint's native `react` and `jsx-a11y` rules. Fix what it reports; if a rule is wrong for this codebase, turn it off in the `lint` block with a comment saying why, never with an inline disable comment.
+Run `npm run check` and `npm test` before committing. `check` must pass with no warnings. Lint, format and test settings live in `vite.config.ts` (`lint`, `fmt` and `test` blocks); there are no separate `.oxlintrc` or `.oxfmtrc` files. The `lint` block also loads React Doctor (`oxlint-plugin-react-doctor`) as a JS plugin with its recommended rules, minus its copies of Oxlint's native `react` and `jsx-a11y` rules. Fix what it reports; if a rule is wrong for this codebase, turn it off in the `lint` block with a comment saying why, never with an inline disable comment.
 
 npm scripts must not use `&&` or inline env vars, because they need to run under any `script-shell`, including Windows PowerShell.
 
@@ -28,3 +29,4 @@ Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `d
 `src/` is organised by feature, with tests beside the code they test.
 
 - `app/`: the shell. `main.tsx` mounts the app and `app.tsx` is the top-level component.
+- `scan/`: turning a photo into a code. `guess-code.ts` reads OCR text as exactly one three-letter word, or says why it doesn't count.
