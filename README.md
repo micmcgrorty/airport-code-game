@@ -2,47 +2,30 @@
 
 A mobile game: spot three letters out in the world that make an airport code, photograph them, and score points based on how obscure the airport is.
 
-> Status: planning. No code yet.
+Live at [airport-code-game.netlify.app](https://airport-code-game.netlify.app). Add it to your phone's home screen to play it like an app, offline included.
 
 ## Game rules
 
 - The three letters must be **a single word on their own**: exactly three letters, nothing attached either side. A sign reading "EDINBURGH" does not count as EDI.
+- **Spaced-out letters count** as one word: "G L A" on a sign is GLA.
 - All three letters must be in **the same typeface**.
+- **Closed airports don't count**: only airports that are open and have an IATA code.
 - The same airport can be scored **any number of times**. It's about spotting codes in the wild: EDI on a shop sign one day and on a number plate the next are two separate sightings.
 - No anti-cheat. It's played on trust.
 
-**Open question:** do spaced-out letters, like "G L A" on a sign, count as one word?
-
 ## How a turn works
 
-1. **Snap:** take a photo with the phone's rear camera.
+1. **Snap:** take a photo. On a phone, this opens the rear camera.
 2. **Crop:** drag a box tightly around the three letters. A tight crop makes the biggest difference to OCR accuracy.
-3. **Clean up:** scale the crop to a consistent height, convert to greyscale, boost the contrast, flip light-on-dark signs, and add a white margin.
-4. **Read:** run OCR on the crop with Tesseract.js (`A–Z` only, single-line mode).
-5. **Check the word:** accept only an exact three-letter word. If the OCR finds a longer word, say why it doesn't count rather than guessing.
-6. **Confirm:** show the result on three editable letter tiles so the player can fix a misread letter.
-7. **Score:** look up the code and record the sighting with its points.
-
-## Tech decisions
-
-- **React + TypeScript + Vite**, as a client-only single-page app for v1. No backend, no database.
-- **PWA**, so it can be installed to the home screen and works offline (`vite-plugin-pwa`):
-  - The service worker precaches the app shell and the airport data.
-  - Tesseract's worker, WASM core and English model are served from our own origin, not a CDN, and cached on first use.
-- **OCR runs in a web worker.** It's no slower, but it keeps the UI responsive while it reads. The slow part is the first scan, which downloads the text reader (~7 MB), so start that download as soon as a photo is picked.
-- **Sightings are stored on the device** in IndexedDB, behind one small module so it can be swapped for an API later.
-- **Tests come first** (Vitest + Testing Library), especially for the code-guessing, scoring and sightings logic.
-
-## Airport data
-
-- Source: [OurAirports](https://ourairports.com/data/) `airports.csv`, which is public domain.
-- Converted **once by hand**: keep only rows with a valid three-letter IATA code, write them as JSON keyed by code, and commit the file. It rarely changes, so no build script is needed.
-- Fields to keep: code, OurAirports ident (for linking to the airport's page), name, city, country, type, whether it has scheduled airline service, and lat/lon.
-- About 9,000 airports, so roughly half of all 17,576 three-letter combinations are real codes.
+3. **Clean up:** the crop is scaled to a set height, turned grey, given full contrast, flipped if the sign is light-on-dark, and given a white margin.
+4. **Read:** Tesseract.js reads the crop as one line of capital letters. It starts loading as soon as a photo is picked, so it's usually ready by the time the crop is.
+5. **Check the word:** only exactly one three-letter word counts. Anything else (a longer word, too few letters, more than one word, nothing at all) is explained rather than guessed at, with the option to crop again or retake the photo.
+6. **Confirm:** the letters show on three split-flap tiles, with the airport they spell, where it is, and what it scores. Tap a tile to fix a misread letter. Letters that aren't an airport code can't be recorded.
+7. **Score:** record the sighting. It keeps the points it scored then and a small thumbnail of the crop, and the collection on the home screen shows the total score and every airport spotted ("EDI ×3"), with a link to each one's OurAirports page.
 
 ## Scoring
 
-Points depend on how obscure the airport is, using OurAirports' `type` and `scheduled_service` fields. A starting point to tune once it's being played:
+Points depend on how obscure the airport is, using OurAirports' `type` and `scheduled_service` fields:
 
 | Tier                                          | Points |
 | --------------------------------------------- | ------ |
@@ -56,22 +39,56 @@ Points depend on how obscure the airport is, using OurAirports' `type` and `sche
 | Heliport                                      | 500    |
 | Balloonport                                   | 1000   |
 
-Keep all the numbers in one table so balancing is a single-file change. The tiers are rough: Barra, with its beach runway, counts as a medium airport and would score only 50.
+The whole table lives in `src/scoring/tiers.ts`, so balancing is a single-file change. A sighting keeps the points it scored when it was recorded, so rebalancing never changes past scores. The tiers are rough: Barra, with its beach runway, counts as a medium airport and scores only 50. No balloonport has an IATA code today, so that tier can't be scored yet.
 
-## Build plan
+## Airport data
 
-1. **Setup:** Vite + React + TypeScript, Vitest, `vite-plugin-pwa`, Tesseract.js, and `idb-keyval` for IndexedDB.
-2. **Airport data:** hand-convert the OurAirports CSV to `public/airports.json` and commit it.
-3. **Core logic, test-first:**
-   - `guessCode`: raw OCR text to a three-letter word, or a reason it doesn't count.
-   - `scoreAirport`: tier and points for an airport.
-   - `recordSighting`: add a sighting. Total score is the sum of all sightings.
-4. **Game flow:** snap, crop, clean up, OCR, confirm, score. Add a collection screen grouped by airport, with a count per airport ("EDI ×3").
-5. **Offline:** precache the app and data; serve and cache the OCR files from our own origin.
+- Source: [OurAirports](https://ourairports.com/data/) `airports.csv`, which is public domain.
+- Converted **once by hand** to `public/airports.json`, keyed by code, and committed. It rarely changes, so there's no build script; [AGENTS.md](AGENTS.md) has the conversion rules for refreshing it, and a test checks the file against them.
+- 9,054 open airports with a three-letter IATA code, so about half of all 17,576 three-letter combinations are real codes.
+- Each airport keeps its OurAirports ident (for linking to its page), name, city, country, type, whether it has scheduled airline service, and its position.
 
-## Later (v2, not now)
+## Stack
+
+- React 19, in TypeScript, as a client-only single-page app: no backend, no accounts
+- CSS modules, with design tokens as CSS custom properties
+- [Vite+](https://viteplus.dev): Vite for dev and build, Vitest for unit tests, Oxlint and Oxfmt for linting and formatting
+- [Tesseract.js](https://tesseract.projectnaptha.com) for OCR, with its worker, core and English model served from the site itself
+- `idb-keyval` for IndexedDB, and `vite-plugin-pwa` (Workbox) for the manifest and service worker
+- Playwright for end-to-end tests on desktop and mobile Chromium, using generated photos of signs
+- GitHub Actions for CI, and Netlify for hosting and deploy previews
+
+## How it works
+
+- **The camera is a file input** (`capture="environment"`), not `getUserMedia`: it needs no camera permission, gives the camera's full resolution and works on every phone.
+- **OCR runs in a web worker**, so the page stays responsive while it reads. The first scan downloads about 7 MB (the core build the browser supports and a 2.9 MB English model); after that it's cached. The files' path names the Tesseract package versions, so they're cached for good and an upgrade gets new URLs.
+- **Sightings are stored on the device** in IndexedDB, behind one small module, so it can be swapped for an API later.
+- **It works offline.** The service worker precaches the app and the airport data, and caches the OCR files the first time they're used, so after one scan online the whole game works without a connection.
+- **Failures are recoverable.** If the text reader or the airport data can't load (say, offline before the first scan), the app says so and offers Try again.
+- **Tests come first.** The logic (reading OCR text as a code, scoring, sightings, the crop maths, the image clean-up, the stages of a turn) has unit tests. The e2e suite plays whole turns against generated photos of signs, including real OCR, failures and offline play.
+
+## Not yet
+
+- OCR has only been tested on generated signs. The next step is a field test with real photos, then tuning the clean-up (and the points table) against them.
+- Cropping needs a touch screen or a mouse; there's no keyboard way to draw the box.
+
+## Later (v2)
 
 - Backend: accounts, synced history, leaderboards.
 - Store photos server-side; strip GPS data (EXIF) unless the player opts into a "where I found it" map.
 - Better OCR for stylised or angled text, e.g. a vision model behind an API.
 - A finer obscurity measure, such as route counts or passenger numbers on a log scale.
+
+## Development
+
+Needs Node 24.3 or later.
+
+```sh
+npm i
+npm run dev        # start the dev server
+npm run check      # format, lint and type check
+npm test           # unit tests
+npm run test:e2e   # end-to-end tests (first: npx playwright install chromium)
+```
+
+See [AGENTS.md](AGENTS.md) for the layout and conventions.
