@@ -21,7 +21,9 @@ Live at [airport-code-game.netlify.app](https://airport-code-game.netlify.app). 
 4. **Read:** Tesseract.js reads the crop as one line of capital letters. It starts loading as soon as a photo is picked, so it's usually ready by the time the crop is.
 5. **Check the word:** only exactly one three-letter word counts. Anything else (a longer word, too few letters, more than one word, nothing at all) is explained rather than guessed at, with the option to crop again or retake the photo.
 6. **Confirm:** the letters show on three split-flap tiles, with the airport they spell, where it is, and what it scores. Tap a tile to fix a misread letter. Letters that aren't an airport code can't be recorded.
-7. **Score:** record the sighting. It keeps the points it scored then and a small thumbnail of the crop, and the collection on the home screen shows the total score and every airport spotted ("EDI ×3"), with a link to each one's OurAirports page.
+7. **Score:** record the sighting. It keeps the points it scored then and a small thumbnail of the crop. The score screen shows the points won and the new total, and Snap another goes straight back to the camera.
+
+The home screen shows the total score and a board of the five airports that have scored most ("EDI ×3"), each linking to its OurAirports page. The full collection lists every airport spotted, 20 at a time, to search by code, name or place and sort by rarest, most recent, most seen or code.
 
 ## Scoring
 
@@ -50,7 +52,7 @@ The whole table lives in `src/scoring/tiers.ts`, so balancing is a single-file c
 ## Stack
 
 - React 19, in TypeScript, as a client-only single-page app: no backend, no accounts
-- CSS modules, with design tokens as CSS custom properties
+- CSS modules, with design tokens as CSS custom properties, and Inter, Space Grotesk and JetBrains Mono served from the site itself
 - [Vite+](https://viteplus.dev): Vite for dev and build, Vitest for unit tests, Oxlint and Oxfmt for linting and formatting
 - [Tesseract.js](https://tesseract.projectnaptha.com) for OCR, with its worker, core and English model served from the site itself
 - `idb-keyval` for IndexedDB, and `vite-plugin-pwa` (Workbox) for the manifest and service worker
