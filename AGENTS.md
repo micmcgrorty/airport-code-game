@@ -41,13 +41,15 @@ Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `d
 
 `src/` is organised by feature, with tests beside the code they test.
 
-- `app/`: the shell. `main.tsx` mounts the app and `app.tsx` is the top-level component.
+- `app/`: the shell. `main.tsx` mounts the app, `app.tsx` shows the screen for the turn's stage, `turn.ts` is the reducer that moves a turn through its stages (snap → crop → …), and `global.css` holds the design tokens and base styles.
 - `airports/`: the airport data. `airports.ts` defines `Airport` and `fetchAirports`, which loads `/airports.json` and finds an airport by code.
 - `sightings/`: what the player has spotted. `sightings.ts` records a sighting (scoring it then, so its points never change) and lists, totals and groups them. Storage is passed in: `idb-storage.ts` keeps them in IndexedDB on the device, and tests use a `Map`. It's the one place to change for a backend later.
 - `scoring/`: points. `tiers.ts` is the one table of tiers and points (balancing the game means changing it only), and `score-airport.ts` picks an airport's tier.
-- `scan/`: turning a photo into a code. `guess-code.ts` reads OCR text as exactly one three-letter word, or says why it doesn't count.
+- `scan/`: turning a photo into a code. `snap-button.tsx` takes the photo with a file input (`capture="environment"` opens the rear camera), `crop-screen.tsx` shows it, and `guess-code.ts` reads OCR text as exactly one three-letter word, or says why it doesn't count.
 
 ## Conventions
 
 - E2E tests are the behaviour contract, so they must not depend on the framework. Locate by role and text, never by class or DOM shape.
+- Style with CSS modules and the tokens in `global.css`.
+- E2E photos are fake signs in `e2e/fixtures/`, rendered with Playwright, not photos of real places.
 - Write each e2e test with plain Playwright calls; don't add shared helper modules. Helpers local to a spec file are fine. Test user flows, not CSS.
