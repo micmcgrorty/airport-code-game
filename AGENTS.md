@@ -37,6 +37,10 @@ Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `d
 
 `src/airports/airports-data.test.ts` checks the file against these rules.
 
+## OCR files
+
+Tesseract's worker, core and English model are served from our own origin at `/ocr/`, never a CDN. `src/scan/ocr-files.ts` is a Vite plugin that serves them from `node_modules` in dev and copies them into `dist/ocr/` at build. `tesseract.js`, `tesseract.js-core` and `@tesseract.js-data/eng` are pinned exactly; after upgrading, check the file names in `ocr-files.ts` still exist (the build fails if they don't) and run the e2e suite, which checks the reader makes no requests to other sites.
+
 ## Layout
 
 `src/` is organised by feature, with tests beside the code they test.
@@ -45,7 +49,7 @@ Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `d
 - `airports/`: the airport data. `airports.ts` defines `Airport` and `fetchAirports`, which loads `/airports.json` and finds an airport by code.
 - `sightings/`: what the player has spotted. `sightings.ts` records a sighting (scoring it then, so its points never change) and lists, totals and groups them. Storage is passed in: `idb-storage.ts` keeps them in IndexedDB on the device, and tests use a `Map`. It's the one place to change for a backend later.
 - `scoring/`: points. `tiers.ts` is the one table of tiers and points (balancing the game means changing it only), and `score-airport.ts` picks an airport's tier.
-- `scan/`: turning a photo into a code. `snap-button.tsx` takes the photo with a file input (`capture="environment"` opens the rear camera), `crop-screen.tsx` lets the player drag a box around the letters (`crop-box.ts` turns the drag into photo pixels, `crop-image.ts` cuts it out), `prepare-crop.ts` cleans the crop up for OCR on a canvas using the pure pixel functions in `clean-up.ts`, `reading-screen.tsx` reads it, and `guess-code.ts` reads OCR text as exactly one three-letter word, or says why it doesn't count.
+- `scan/`: turning a photo into a code. `snap-button.tsx` takes the photo with a file input (`capture="environment"` opens the rear camera), `crop-screen.tsx` lets the player drag a box around the letters (`crop-box.ts` turns the drag into photo pixels, `crop-image.ts` cuts it out), `prepare-crop.ts` cleans the crop up for OCR on a canvas using the pure pixel functions in `clean-up.ts`, `reading-screen.tsx` shows it while `ocr.ts` reads it with Tesseract.js (in its own web worker, started as soon as a photo is picked), `confirm-screen.tsx` shows the letters read, and `guess-code.ts` reads OCR text as exactly one three-letter word, or says why it doesn't count.
 
 ## Conventions
 

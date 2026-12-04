@@ -13,9 +13,11 @@
 		"test:e2e": "playwright test"
 	},
 	"dependencies": {
+		"@tesseract.js-data/eng": "1.0.0",
 		"idb-keyval": "6.3.0",
 		"react": "19.3.1",
-		"react-dom": "19.3.1"
+		"react-dom": "19.3.1",
+		"tesseract.js": "7.0.0"
 	},
 	"devDependencies": {
 		"@playwright/test": "1.65.0",

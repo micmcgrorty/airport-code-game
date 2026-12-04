@@ -2,6 +2,8 @@ import react from "@vitejs/plugin-react";
 import { REACT_DOCTOR_RULES, RECOMMENDED_RULES } from "oxlint-plugin-react-doctor";
 import { defineConfig } from "vite-plus";
 
+import { ocrFiles } from "./src/scan/ocr-files.ts";
+
 // React Doctor re-implements Oxlint's react and jsx-a11y rules, which run natively here, so its
 // ports of other plugins' rules are dropped, except these, which Oxlint has no equivalent of.
 const REACT_DOCTOR_PORTS_TO_KEEP = new Set([
@@ -24,7 +26,7 @@ const reactDoctorRules = Object.fromEntries(
 );
 
 export default defineConfig({
-	plugins: [react()],
+	plugins: [react(), ocrFiles()],
 	preview: {
 		port: 4173,
 		strictPort: true,

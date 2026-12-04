@@ -45,3 +45,17 @@ it("ignores a cleaned-up crop that arrives after the player has moved on", () =>
 	let cleaned = { blob: new Blob(["cleaned"]), url: "blob:cleaned" };
 	expect(turnReducer(startTurn(), { type: "cleaned", cleaned })).toEqual({ stage: "snapping" });
 });
+
+it("moves on to confirming with what the letters were read as", () => {
+	let crop = { blob: new Blob(["crop"]), url: "blob:crop" };
+	let reading = turnReducer(turnReducer(startTurn(), { type: "photo-taken", photo }), {
+		type: "cropped",
+		crop,
+	});
+	expect(turnReducer(reading, { type: "read", text: "EDI\n" })).toEqual({
+		stage: "confirming",
+		photo,
+		crop,
+		guess: { kind: "code", code: "EDI" },
+	});
+});

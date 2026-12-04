@@ -1,6 +1,8 @@
 import { useReducer } from "react";
 
+import { ConfirmScreen } from "../scan/confirm-screen.tsx";
 import { CropScreen } from "../scan/crop-screen.tsx";
+import { readLetters, startReader } from "../scan/ocr.ts";
 import { prepareCrop } from "../scan/prepare-crop.ts";
 import { ReadingScreen } from "../scan/reading-screen.tsx";
 import { SnapButton } from "../scan/snap-button.tsx";
@@ -17,7 +19,13 @@ export function App() {
 				<p>Spot three letters in the wild that make an airport code.</p>
 			</header>
 			{turn.stage === "snapping" && (
-				<SnapButton onPhoto={(photo) => dispatch({ type: "photo-taken", photo })} />
+				<SnapButton
+					onPhoto={(photo) => {
+						dispatch({ type: "photo-taken", photo });
+						// Loads the text reader while the player crops. A failure shows when they read.
+						startReader().catch(() => {});
+					}}
+				/>
 			)}
 			{turn.stage === "cropping" && (
 				<CropScreen
@@ -29,6 +37,7 @@ export function App() {
 							type: "cleaned",
 							cleaned: { blob: cleaned, url: URL.createObjectURL(cleaned) },
 						});
+						dispatch({ type: "read", text: await readLetters(cleaned) });
 					}}
 					onRetake={() => {
 						URL.revokeObjectURL(turn.photo.url);
@@ -37,6 +46,7 @@ export function App() {
 				/>
 			)}
 			{turn.stage === "reading" && <ReadingScreen crop={turn.crop} cleaned={turn.cleaned} />}
+			{turn.stage === "confirming" && <ConfirmScreen guess={turn.guess} />}
 		</main>
 	);
 }
