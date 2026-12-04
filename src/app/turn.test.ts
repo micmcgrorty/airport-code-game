@@ -1,5 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
+import type { Guess } from "../scan/guess-code.ts";
 import { startTurn, turnReducer } from "./turn.ts";
 
 let photo = { blob: new Blob(["photo"], { type: "image/jpeg" }), url: "blob:photo" };
@@ -46,13 +47,13 @@ it("ignores a cleaned-up crop that arrives after the player has moved on", () =>
 	expect(turnReducer(startTurn(), { type: "cleaned", cleaned })).toEqual({ stage: "snapping" });
 });
 
-it("moves on to confirming with what the letters were read as", () => {
+it("moves on to confirming with the code the crop was read as", () => {
 	let crop = { blob: new Blob(["crop"]), url: "blob:crop" };
 	let reading = turnReducer(turnReducer(startTurn(), { type: "photo-taken", photo }), {
 		type: "cropped",
 		crop,
 	});
-	expect(turnReducer(reading, { type: "read", text: "EDI\n" })).toEqual({
+	expect(turnReducer(reading, { type: "scanned", guess: { kind: "code", code: "EDI" } })).toEqual({
 		stage: "confirming",
 		photo,
 		crop,
@@ -60,26 +61,30 @@ it("moves on to confirming with what the letters were read as", () => {
 	});
 });
 
-// A turn that has read the given text from the photo.
-function readAs(text: string) {
+// A turn whose crop was scanned as the given guess.
+function scannedAs(guess: Guess) {
 	let crop = { blob: new Blob(["crop"]), url: "blob:crop" };
 	let reading = turnReducer(turnReducer(startTurn(), { type: "photo-taken", photo }), {
 		type: "cropped",
 		crop,
 	});
-	return turnReducer(reading, { type: "read", text });
+	return turnReducer(reading, { type: "scanned", guess });
 }
 
 it("says why the letters read don't count, rather than offering them to confirm", () => {
-	expect(readAs("EDINBURGH")).toMatchObject({
+	expect(scannedAs({ kind: "too-long", word: "EDINBURGH" })).toMatchObject({
 		stage: "unreadable",
-		guess: { kind: "too-long", word: "EDINBURGH" },
+		reason: { kind: "too-long", word: "EDINBURGH" },
 	});
 });
 
 it("lets the player fix a misread letter", () => {
 	expect(
-		turnReducer(readAs("EDI"), { type: "letter-changed", position: 2, letter: "N" }),
+		turnReducer(scannedAs({ kind: "code", code: "EDI" }), {
+			type: "letter-changed",
+			position: 2,
+			letter: "N",
+		}),
 	).toMatchObject({ stage: "confirming", letters: ["E", "D", "N"] });
 });
 
@@ -92,27 +97,48 @@ it("shows the score once the sighting is recorded", () => {
 		seenAt: new Date("2026-12-04T10:00:00Z"),
 		thumbnail: "data:image/jpeg;base64,dGh1bWI=",
 	};
-	expect(turnReducer(readAs("EDI"), { type: "recorded", sighting })).toEqual({
+	expect(
+		turnReducer(scannedAs({ kind: "code", code: "EDI" }), { type: "recorded", sighting }),
+	).toEqual({
 		stage: "scored",
 		sighting,
 	});
 });
 
 it("goes back to cropping the same photo when the player crops again", () => {
-	expect(turnReducer(readAs("EDINBURGH"), { type: "crop-again" })).toEqual({
+	expect(
+		turnReducer(scannedAs({ kind: "too-long", word: "EDINBURGH" }), { type: "crop-again" }),
+	).toEqual({
 		stage: "cropping",
 		photo,
 	});
-	expect(turnReducer(readAs("EDI"), { type: "crop-again" })).toEqual({ stage: "cropping", photo });
+	expect(turnReducer(scannedAs({ kind: "code", code: "EDI" }), { type: "crop-again" })).toEqual({
+		stage: "cropping",
+		photo,
+	});
 });
 
-it("notes when reading fails, and clears it when the player tries again", () => {
+it("notes when the reader can't be loaded, and clears it when the player tries again", () => {
 	let crop = { blob: new Blob(["crop"]), url: "blob:crop" };
 	let reading = turnReducer(turnReducer(startTurn(), { type: "photo-taken", photo }), {
 		type: "cropped",
 		crop,
 	});
-	let failed = turnReducer(reading, { type: "read-failed" });
+	let failed = turnReducer(reading, { type: "scan-failed", reason: "reader-unavailable" });
 	expect(failed).toEqual({ stage: "reading", photo, crop, failed: true });
 	expect(turnReducer(failed, { type: "reading-again" })).toEqual({ stage: "reading", photo, crop });
+});
+
+it("says the crop couldn't be read when the scan fails on it", () => {
+	let crop = { blob: new Blob(["crop"]), url: "blob:crop" };
+	let reading = turnReducer(turnReducer(startTurn(), { type: "photo-taken", photo }), {
+		type: "cropped",
+		crop,
+	});
+	expect(turnReducer(reading, { type: "scan-failed", reason: "unreadable" })).toEqual({
+		stage: "unreadable",
+		photo,
+		crop,
+		reason: { kind: "unreadable-crop" },
+	});
 });

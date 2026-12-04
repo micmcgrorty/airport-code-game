@@ -5,9 +5,9 @@ import { CollectionScreen } from "../collection/collection-screen.tsx";
 import { Board, Score } from "../collection/collection.tsx";
 import { ConfirmScreen } from "../scan/confirm-screen.tsx";
 import { CropScreen } from "../scan/crop-screen.tsx";
-import { readLetters, startReader } from "../scan/ocr.ts";
-import { prepareCrop } from "../scan/prepare-crop.ts";
+import { scanner } from "../scan/app-scanner.ts";
 import { ReadingScreen } from "../scan/reading-screen.tsx";
+import { ScanError } from "../scan/scanner.ts";
 import { ScoredScreen } from "../scan/scored-screen.tsx";
 import { SnapButton } from "../scan/snap-button.tsx";
 import { UnreadableScreen } from "../scan/unreadable-screen.tsx";
@@ -40,11 +40,16 @@ export function App() {
 	// Cleans the crop up and reads its letters.
 	async function read(crop: ImageFile) {
 		try {
-			let cleaned = await prepareCrop(crop.blob);
-			dispatch({ type: "cleaned", cleaned: { blob: cleaned, url: URL.createObjectURL(cleaned) } });
-			dispatch({ type: "read", text: await readLetters(cleaned) });
-		} catch {
-			dispatch({ type: "read-failed" });
+			let guess = await scanner.scan(crop.blob, (cleaned) =>
+				dispatch({
+					type: "cleaned",
+					cleaned: { blob: cleaned, url: URL.createObjectURL(cleaned) },
+				}),
+			);
+			dispatch({ type: "scanned", guess });
+		} catch (error) {
+			if (!(error instanceof ScanError)) throw error;
+			dispatch({ type: "scan-failed", reason: error.reason });
 		}
 	}
 
@@ -53,7 +58,7 @@ export function App() {
 		window.scrollTo(0, 0);
 		// Loads the text reader and the airports while the player crops. A failure shows when
 		// they're needed.
-		startReader().catch(() => {});
+		scanner.warmUp();
 		loadAirports().catch(() => {});
 	}
 
@@ -141,7 +146,7 @@ export function App() {
 			{turn.stage === "unreadable" && (
 				<UnreadableScreen
 					crop={turn.crop}
-					guess={turn.guess}
+					reason={turn.reason}
 					onCropAgain={() => dispatch({ type: "crop-again" })}
 					onRetake={startOver}
 				/>

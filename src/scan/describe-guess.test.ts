@@ -20,6 +20,12 @@ it("says when more than one word was read", () => {
 	);
 });
 
+it("says when the crop couldn't be read at all", () => {
+	expect(describeGuess({ kind: "unreadable-crop" })).toBe(
+		"That crop couldn't be read. Try cropping again, or retake the photo.",
+	);
+});
+
 it("says when no letters were read", () => {
 	expect(describeGuess({ kind: "no-letters" })).toBe(
 		"No letters could be read. Try a tighter crop, or retake the photo in better light.",
