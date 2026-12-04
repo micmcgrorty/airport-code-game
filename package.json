@@ -9,19 +9,25 @@
 		"check": "vp check --deny-warnings",
 		"fix": "vp check --fix",
 		"test": "vp test run",
-		"test:watch": "vp test"
+		"test:watch": "vp test",
+		"test:e2e": "playwright test"
 	},
 	"dependencies": {
+		"@tesseract.js-data/eng": "1.0.0",
+		"idb-keyval": "6.3.0",
 		"react": "19.3.1",
-		"react-dom": "19.3.1"
+		"react-dom": "19.3.1",
+		"tesseract.js": "7.0.0"
 	},
 	"devDependencies": {
+		"@playwright/test": "1.65.0",
 		"@types/node": "26.6.6",
 		"@types/react": "19.3.0",
 		"@types/react-dom": "19.3.0",
 		"@vitejs/plugin-react": "6.2.1",
 		"oxlint-plugin-react-doctor": "0.9.22",
 		"typescript": "7.0.2",
+		"vite-plugin-pwa": "2.0.0",
 		"vite-plus": "1.5.0"
 	},
 	"overrides": {

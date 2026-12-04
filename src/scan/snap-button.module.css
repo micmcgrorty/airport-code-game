@@ -1,0 +1,24 @@
+.snap {
+	display: grid;
+	place-items: center;
+	min-height: 64px;
+	border-radius: var(--radius);
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 20px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.snap:focus-within {
+	outline: 3px solid var(--text);
+	outline-offset: 3px;
+}
+
+/* Hidden but still focusable, so the label works as the button. */
+.input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+}
