@@ -35,7 +35,8 @@ export default defineConfig({
 	fmt: {
 		useTabs: true,
 		printWidth: 100,
-		ignorePatterns: ["package-lock.json", "dist/**"],
+		// airports.json is one airport per line, so diffs stay readable; formatting would spread it out.
+		ignorePatterns: ["package-lock.json", "dist/**", "public/airports.json"],
 	},
 	lint: {
 		plugins: ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "vitest"],

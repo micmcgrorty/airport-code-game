@@ -27,6 +27,16 @@ npm scripts must not use `&&` or inline env vars, because they need to run under
 
 Netlify builds and hosts the site (`netlify.toml`): `npm run build` publishes `dist/` using Node 24, and the build writes the commit SHA to `/version.txt`. There's one page, so Netlify's default routing is enough: anything that isn't a file in `dist/` gets a 404. Files in `/assets/` are fingerprinted by Vite, so they're cached for a year. Each PR gets a deploy preview, and the "Deploy preview" workflow waits for the preview to serve the PR's commit, checks status codes and asset caching, then runs the e2e suite against it. It needs the repository variable `NETLIFY_SITE_NAME`.
 
+## Airport data
+
+`public/airports.json` is every airport with an IATA code, keyed by code, converted once by hand from [OurAirports](https://ourairports.com/data/)' public-domain `airports.csv`. It's fetched at runtime, not bundled. To refresh it, convert a new download with the same rules and commit the result:
+
+- Keep rows whose `iata_code` is three letters A–Z, and leave out `type` `closed` (closed airports don't count). Stop if a code appears twice.
+- Write `{ ident, name, city, country, type, scheduled, lat, lon }` from `ident`, `name`, `municipality` (left out when empty), `iso_country`, `type`, `scheduled_service` (`"yes"` → `true`), and the coordinates rounded to 4 decimal places.
+- Sort by code and write one airport per line.
+
+`src/airports/airports-data.test.ts` checks the file against these rules.
+
 ## Layout
 
 `src/` is organised by feature, with tests beside the code they test.
