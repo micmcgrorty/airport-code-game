@@ -3,12 +3,11 @@ import { use } from "react";
 import { loadAirports } from "../airports/airports.ts";
 import { Flaps } from "../app/flaps.tsx";
 import {
-	groupByAirport,
 	rankByPoints,
 	rarest,
+	sightingCount,
 	totalScore,
 	type AirportSightings,
-	type Sighting,
 } from "../sightings/sightings.ts";
 import styles from "./collection.module.css";
 
@@ -16,14 +15,13 @@ import styles from "./collection.module.css";
 const BOARD_SIZE = 5;
 
 // The home screen shows the player's score, then the snap button, then their board. The snap
-// button goes between them, outside what waits for the sightings to load, so it's never swapped
+// button goes between them, outside what waits for the collection to load, so it's never swapped
 // for a new one while a photo is being picked.
 
 // The total score, and counts of what's been spotted.
-export function Score({ list }: { list: Promise<Sighting[]> }) {
-	let seen = use(list);
-	let groups = groupByAirport(seen);
-	let total = totalScore(seen);
+export function Score({ list }: { list: Promise<AirportSightings[]> }) {
+	let groups = use(list);
+	let total = totalScore(groups);
 	let best = rarest(groups);
 	return (
 		<section className={styles.score} aria-labelledby="score-heading">
@@ -44,7 +42,7 @@ export function Score({ list }: { list: Promise<Sighting[]> }) {
 					</div>
 					<div>
 						<dt>sightings</dt>
-						<dd>{seen.length}</dd>
+						<dd>{sightingCount(groups)}</dd>
 					</div>
 					<div>
 						<dt>rarest find</dt>
@@ -57,16 +55,22 @@ export function Score({ list }: { list: Promise<Sighting[]> }) {
 }
 
 // The airports that have scored most, with a way to see them all.
-export function Board({ list, onSeeAll }: { list: Promise<Sighting[]>; onSeeAll: () => void }) {
-	let seen = use(list);
-	if (seen.length === 0) {
+export function Board({
+	list,
+	onSeeAll,
+}: {
+	list: Promise<AirportSightings[]>;
+	onSeeAll: () => void;
+}) {
+	let groups = use(list);
+	if (groups.length === 0) {
 		return (
 			<p className={styles.empty}>
 				No sightings yet. Spot three letters in the wild that make an airport code, and snap them.
 			</p>
 		);
 	}
-	return <Ranking groups={groupByAirport(seen)} onSeeAll={onSeeAll} />;
+	return <Ranking groups={groups} onSeeAll={onSeeAll} />;
 }
 
 function Ranking({ groups, onSeeAll }: { groups: AirportSightings[]; onSeeAll: () => void }) {
