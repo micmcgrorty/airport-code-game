@@ -1,0 +1,57 @@
+/* Sized in em, so a size is just a font size. */
+.flaps {
+	display: inline-flex;
+	gap: 0.12em;
+	vertical-align: middle;
+}
+
+.small {
+	font-size: 16px;
+}
+
+.medium {
+	font-size: 32px;
+}
+
+.large {
+	font-size: min(46px, 11vw);
+}
+
+.flap {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 1.18em;
+	height: 1.6em;
+	border-radius: 0.14em;
+	background: linear-gradient(var(--flap-top) 50%, var(--flap-bottom) 50%);
+	color: var(--text);
+	font-family: var(--board-font);
+	font-weight: 800;
+	line-height: 1;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.07),
+		0 2px 0 var(--flap-gap);
+}
+
+/* The gap between a tile's two flaps. */
+.flap::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	top: 50%;
+	height: max(1px, 0.04em);
+	background: var(--flap-gap);
+}
+
+.large .flap,
+.medium .flap {
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.08),
+		0 3px 0 var(--flap-gap),
+		0 14px 28px rgb(0 0 0 / 0.45);
+}
+
+.accent .flap {
+	color: var(--accent);
+}

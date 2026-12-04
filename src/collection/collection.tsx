@@ -1,56 +1,115 @@
-import { use } from "react";
+import { use, type ReactNode } from "react";
 
 import { loadAirports } from "../airports/airports.ts";
-import { groupByAirport, totalScore, type Sighting } from "../sightings/sightings.ts";
+import { Flaps } from "../app/flaps.tsx";
+import {
+	groupByAirport,
+	rankByPoints,
+	rarest,
+	totalScore,
+	type AirportSightings,
+	type Sighting,
+} from "../sightings/sightings.ts";
 import styles from "./collection.module.css";
 
-// The player's score and every airport they've spotted, the most recently seen first.
-export function Collection({ list }: { list: Promise<Sighting[]> }) {
+// How many airports the home screen's board shows.
+const BOARD_SIZE = 5;
+
+// The home screen: the player's score, the snap button, and the airports that have scored most.
+export function Collection({ list, snap }: { list: Promise<Sighting[]>; snap: ReactNode }) {
 	let seen = use(list);
+	let groups = groupByAirport(seen);
 	return (
-		<section className={styles.collection} aria-labelledby="collection-heading">
-			<div className={styles.summary}>
-				<h2 id="collection-heading">Your collection</h2>
-				<p className={styles.total}>{totalScore(seen)} points</p>
-			</div>
+		<>
+			<Score seen={seen} groups={groups} />
+			{snap}
 			{seen.length === 0 ? (
 				<p className={styles.empty}>
 					No sightings yet. Spot three letters in the wild that make an airport code, and snap them.
 				</p>
 			) : (
-				<Airports seen={seen} />
+				<Board groups={groups} />
+			)}
+		</>
+	);
+}
+
+function Score({ seen, groups }: { seen: Sighting[]; groups: AirportSightings[] }) {
+	let total = totalScore(seen);
+	let best = rarest(groups);
+	return (
+		<section className={styles.score} aria-labelledby="score-heading">
+			<h2 id="score-heading" className="label">
+				Total score
+			</h2>
+			<p className={styles.total}>
+				<Flaps text={String(total)} label={`${total} points`} size="large" />
+				<span className={styles.unit} aria-hidden="true">
+					pts
+				</span>
+			</p>
+			{best && (
+				<dl className={styles.stats}>
+					<div>
+						<dt>airports</dt>
+						<dd>{groups.length}</dd>
+					</div>
+					<div>
+						<dt>sightings</dt>
+						<dd>{seen.length}</dd>
+					</div>
+					<div>
+						<dt>rarest find</dt>
+						<dd className={styles.code}>{best.code}</dd>
+					</div>
+				</dl>
 			)}
 		</section>
 	);
 }
 
-function Airports({ seen }: { seen: Sighting[] }) {
+function Board({ groups }: { groups: AirportSightings[] }) {
 	let airports = use(loadAirports());
 	return (
-		<ul className={styles.list}>
-			{groupByAirport(seen).map((group) => {
-				let airport = airports.find(group.code);
-				return (
-					<li key={group.code} className={styles.entry}>
-						<img className={styles.thumbnail} src={group.latest.thumbnail} alt="" />
-						<div className={styles.details}>
-							<h3 className={styles.code}>{group.code}</h3>
-							{airport && (
-								<a
-									href={`https://ourairports.com/airports/${airport.ident}/`}
-									target="_blank"
-									rel="noreferrer"
-								>
-									{airport.name}
-								</a>
-							)}
-							<p>
-								×{group.count} · {group.points} points
-							</p>
-						</div>
-					</li>
-				);
-			})}
-		</ul>
+		<section className={styles.board} aria-labelledby="board-heading">
+			<div className={styles.boardHeading}>
+				<h2 id="board-heading">Your board</h2>
+				{groups.length > BOARD_SIZE && <p className="label">Top {BOARD_SIZE} by points</p>}
+			</div>
+			<ul className={styles.list}>
+				{rankByPoints(groups)
+					.slice(0, BOARD_SIZE)
+					.map((group) => {
+						let airport = airports.find(group.code);
+						return (
+							<li key={group.code} className={styles.entry}>
+								<h3 className={styles.entryCode}>
+									<Flaps text={group.code} size="small" />
+								</h3>
+								<div className={styles.details}>
+									{airport && (
+										<a
+											href={`https://ourairports.com/airports/${airport.ident}/`}
+											target="_blank"
+											rel="noreferrer"
+										>
+											{airport.name}
+										</a>
+									)}
+									<p>
+										{[group.latest.tier, airport?.city, airport?.country]
+											.filter(Boolean)
+											.join(" · ")}
+									</p>
+								</div>
+								<div className={styles.tally}>
+									<p className={styles.points}>{group.points}</p>
+									<p>×{group.count}</p>
+								</div>
+							</li>
+						);
+					})}
+			</ul>
+		</section>
 	);
 }

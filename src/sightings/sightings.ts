@@ -75,3 +75,20 @@ export function groupByAirport(sightings: Sighting[]): AirportSightings[] {
 		(a, b) => b.latest.seenAt.getTime() - a.latest.seenAt.getTime(),
 	);
 }
+
+// The airports that have scored most, the most recently seen first on a tie.
+export function rankByPoints(groups: AirportSightings[]): AirportSightings[] {
+	return groups.toSorted(
+		(a, b) => b.points - a.points || b.latest.seenAt.getTime() - a.latest.seenAt.getTime(),
+	);
+}
+
+// The rarest airport spotted: the one a single sighting scores most at. The most recently seen
+// wins a tie.
+export function rarest(groups: AirportSightings[]): AirportSightings | undefined {
+	let byRecency = groups.toSorted((a, b) => b.latest.seenAt.getTime() - a.latest.seenAt.getTime());
+	return byRecency.reduce<AirportSightings | undefined>(
+		(best, group) => (best && best.latest.points >= group.latest.points ? best : group),
+		undefined,
+	);
+}

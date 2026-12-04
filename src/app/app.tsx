@@ -40,6 +40,18 @@ export function App() {
 		}
 	}
 
+	let snap = (
+		<SnapButton
+			onPhoto={(photo) => {
+				dispatch({ type: "photo-taken", photo });
+				// Loads the text reader and the airports while the player crops. A failure shows
+				// when they're needed.
+				startReader().catch(() => {});
+				loadAirports().catch(() => {});
+			}}
+		/>
+	);
+
 	return (
 		<main className={styles.page}>
 			<header className={styles.header}>
@@ -47,28 +59,18 @@ export function App() {
 				<h1>Airport Code Hunt</h1>
 			</header>
 			{turn.stage === "snapping" && (
-				<>
-					<SnapButton
-						onPhoto={(photo) => {
-							dispatch({ type: "photo-taken", photo });
-							// Loads the text reader and the airports while the player crops. A failure shows
-							// when they're needed.
-							startReader().catch(() => {});
-							loadAirports().catch(() => {});
-						}}
-					/>
-					<LoadBoundary
-						message="Couldn't load your collection. Check your connection and try again."
-						onRetry={() => {
-							reloadAirports();
-							setCollection(sightings.list());
-						}}
-					>
-						<Suspense fallback={null}>
-							<Collection list={collection} />
-						</Suspense>
-					</LoadBoundary>
-				</>
+				<LoadBoundary
+					message="Couldn't load your collection. Check your connection and try again."
+					onRetry={() => {
+						reloadAirports();
+						setCollection(sightings.list());
+					}}
+					alongside={snap}
+				>
+					<Suspense fallback={snap}>
+						<Collection list={collection} snap={snap} />
+					</Suspense>
+				</LoadBoundary>
 			)}
 			{turn.stage === "cropping" && (
 				<CropScreen

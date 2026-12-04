@@ -42,7 +42,7 @@ test("the collection totals the score and counts each airport's sightings", asyn
 	await expect(entry(page, "EDI")).toContainText("×2");
 	await expect(entry(page, "EDN")).toContainText("Yedinka Airport");
 	await expect(entry(page, "EDN")).toContainText("×1");
-	// Most recently seen first.
+	// The airport that has scored most first: EDN's one airstrip sighting beats EDI's two.
 	await expect(page.getByRole("listitem").first()).toContainText("EDN");
 	await expect(entry(page, "EDI").getByRole("link", { name: "Edinburgh Airport" })).toHaveAttribute(
 		"href",
