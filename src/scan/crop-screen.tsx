@@ -25,7 +25,7 @@ export function CropScreen({
 	onRetake,
 }: {
 	photo: ImageFile;
-	onCrop: (crop: ImageFile) => void;
+	onCrop: (crop: Blob) => void;
 	onRetake: () => void;
 }) {
 	let image = useRef<HTMLImageElement>(null);
@@ -40,8 +40,7 @@ export function CropScreen({
 		let img = image.current;
 		if (!drag || !img) return;
 		let natural = { width: img.naturalWidth, height: img.naturalHeight };
-		let blob = await cropImage(photo.blob, dragToBox(drag.start, drag.end, drag.shown, natural));
-		onCrop({ blob, url: URL.createObjectURL(blob) });
+		onCrop(await cropImage(photo.blob, dragToBox(drag.start, drag.end, drag.shown, natural)));
 	}
 
 	return (

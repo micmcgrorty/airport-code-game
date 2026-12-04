@@ -108,6 +108,14 @@ export default defineConfig({
 			"react-doctor/no-locale-format-in-render": "off",
 			"import/no-unassigned-import": ["warn", { allow: ["**/*.css"] }],
 		},
+		overrides: [
+			{
+				// The turn's images port makes object URLs here, and the turn releases each one through the
+				// same port, which the rule can't follow. turn.test.ts checks every image is released.
+				files: ["src/app/object-urls.ts"],
+				rules: { "react-doctor/no-create-object-url-without-revoke": "off" },
+			},
+		],
 		env: {
 			browser: true,
 			builtin: true,
