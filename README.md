@@ -37,9 +37,8 @@ Points depend on how obscure the airport is, using OurAirports' `type` and `sche
 | Airstrip (small, no scheduled service)        | 250    |
 | Seaplane base                                 | 400    |
 | Heliport                                      | 500    |
-| Balloonport                                   | 1000   |
 
-The whole table lives in `src/scoring/tiers.ts`, so balancing is a single-file change. A sighting keeps the points it scored when it was recorded, so rebalancing never changes past scores. The tiers are rough: Barra, with its beach runway, counts as a medium airport and scores only 50. No balloonport has an IATA code today, so that tier can't be scored yet.
+The whole table lives in `src/scoring/tiers.ts`, so balancing is a single-file change. A sighting keeps the points it scored when it was recorded, so rebalancing never changes past scores. The tiers are rough: Barra, with its beach runway, counts as a medium airport and scores only 50.
 
 ## Airport data
 
